@@ -684,7 +684,8 @@ class Image(np.ndarray):
         self.view(np.ndarray).flat = value
 
 
-for _name in Image._PLAIN_METHODS:
+for _name in Image._PLAIN_METHODS:  # skipcq: PYL-W0212
+    # overriding deepsource complaint, this is safe access to the private attribute.
     setattr(Image, _name, _plain_method(_name))
 
 
