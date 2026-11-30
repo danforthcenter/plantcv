@@ -41,6 +41,7 @@ jobs:
       if: ${{ matrix.python-version == '3.13' }}
       env:
         DEEPSOURCE_DSN: ${{ secrets.DEEPSOURCE_DSN }}
+        GHA_HEAD_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
       run: |
         curl -fsSL https://cli.deepsource.com/install | BINDIR=./bin sh
         ./bin/deepsource report --analyzer test-coverage --key python --value-file coverage.xml
