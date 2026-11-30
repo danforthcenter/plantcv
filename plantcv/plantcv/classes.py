@@ -1,4 +1,5 @@
 # PlantCV classes
+import os
 import copy
 import functools
 import cv2
@@ -392,6 +393,14 @@ def _plain_method(name):
     return method
 
 
+def _uri(uri=None):
+    """parse uri for holding URI data in plantcv images"""
+    path, basename = None, None
+    if uri is not None:
+        path, basename = os.path.split(uri)
+    return uri, path, basename
+
+
 class Image(np.ndarray):
     """Abstract base class for PlantCV images.
 
@@ -423,7 +432,7 @@ class Image(np.ndarray):
     """
 
     # Names of the metadata attributes carried by each image kind
-    _meta = ("uri",)
+    _meta = ("uri", "path", "basename",)
 
     # numpy.ndarray methods that bypass __array_ufunc__ and __array_function__ and would otherwise
     # return an Image whose shape, values, or channel meaning may have changed
@@ -479,10 +488,12 @@ class Image(np.ndarray):
         if cls is Image:
             raise TypeError("Image is abstract; use Color, Gray, Mask, LabeledMask, or Spectral.")
         obj = np.asarray(input_array).view(cls)
-        obj.uri = uri
+        obj.uri, obj.path, obj.basename = _uri(uri)
         for name, value in meta.items():
             setattr(obj, name, value)
-        obj._validate()
+        # here I am skipping some QC on deepsource because it compalins about accessing a private
+        # attribute of a class even though it's just the class instance self-validating.
+        obj._validate()  # skipcq: PYL-W0212
         return obj
 
     def __array_finalize__(self, obj):
@@ -538,7 +549,9 @@ class Image(np.ndarray):
             setattr(new, name, copy.deepcopy(getattr(self, name, None), memo))
         return new
 
-    def __array_ufunc__(self, ufunc, method, *inputs, out=None, **kwargs):
+    # Deepsource has a false positive here related to how numpy calls methods, skipping on QC
+    # because this should not be converted to a static method.
+    def __array_ufunc__(self, ufunc, method, *inputs, out=None, **kwargs):  # skipcq: PYL-R0201
         """Run ufuncs on plain arrays and return plain results.
 
         Parameters
@@ -960,6 +973,8 @@ class Spectral(Image):
             Maximum of wavelengths.
         """
         return max(self.wavelengths)
+
+    # NOTE property to return all wavelengths from self.meta.wavelengths (however that format works)
 
     @property
     def default_wavelengths(self):

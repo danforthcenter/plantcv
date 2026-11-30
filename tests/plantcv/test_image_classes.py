@@ -178,7 +178,7 @@ def test_scalar_indexing(leaf):
     lambda img: np.dstack([img, img]),
     lambda img: np.concatenate([img, img]),
     lambda img: np.where(img > 0, img, 0),
-    lambda img: np.copy(img),
+    np.copy,
     lambda img: np.flip(img, axis=0),
     lambda img: img.reshape(-1),
     lambda img: img.T,
@@ -265,8 +265,8 @@ def test_ufunc_multiple_outputs(color):
 @pytest.mark.parametrize("op", [
     lambda img: img.copy(),
     lambda img: img.astype(float),
-    lambda img: copy.copy(img),
-    lambda img: copy.deepcopy(img),
+    copy.copy,
+    copy.deepcopy,
 ])
 def test_copies_keep_kind(leaf, op):
     """Test that copies and dtype conversions keep the image kind and metadata."""
@@ -349,11 +349,12 @@ def test_spectral_get_wavelength():
 def test_spectral_thumbnail_color():
     """Test that a 3-band thumbnail stacks the bands in BGR order."""
     data = np.stack([np.full((2, 2), v, dtype=np.uint8) for v in (10, 20, 30, 40, 50)], axis=-1)
-    cube = Spectral(data, uri="cube.hdr", wavelengths=[480, 540, 600, 650, 710])
+    cube = Spectral(data, uri="path/to/cube.hdr", wavelengths=[480, 540, 600, 650, 710])
     thumb = cube.thumbnail()
     assert type(thumb) is Color
     assert thumb.channels == ("B", "G", "R")
-    assert thumb.uri == "cube.hdr"
+    assert thumb.basename == "cube.hdr"
+    assert thumb.path == "path/to"
     assert thumb.channel("B")[0, 0] == 10
     assert thumb.channel("G")[0, 0] == 20
     assert thumb.channel("R")[0, 0] == 50
@@ -365,7 +366,9 @@ def test_spectral_thumbnail_gray():
     cube = Spectral(data, uri="cube.hdr", wavelengths=[700, 800, 900], default_wavelengths=[800])
     thumb = cube.thumbnail()
     assert type(thumb) is Gray
-    assert thumb.channel == 800
+    assert thumb.channel == 800  # skipcq: PYL-W0143
+    # Deepsource isn't tracking through pcv.classes.Spectral.get_wavelength where
+    # channel is an int
     assert thumb[0, 0] == 20
 
 
