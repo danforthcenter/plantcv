@@ -719,6 +719,7 @@ class Color(Image):
         If channels is missing, the data are not 3-dimensional, the labels are not unique strings, or
         the number of labels does not match the number of channels.
     """
+
     # Add a "channels" attribute to a color class image, used in array_finalize
     _meta = Image._meta + ("channels",)
 
@@ -809,6 +810,7 @@ class Gray(Image):
     ValueError
         If the data are not 2-dimensional.
     """
+
     # Add a "channel" attribute to a Gray class object, used in array_finalize
     _meta = Image._meta + ("channel",)
 
@@ -934,6 +936,7 @@ class Spectral(Image):
         If wavelengths is missing, the data are not 3-dimensional, or the number of wavelengths does not
         match the number of bands.
     """
+
     # List new public attributes for a Spectral object, used in array_finalize
     _meta = Image._meta + ("wavelengths", "wavelength_units", "_default_wavelengths", "metadata")
 
