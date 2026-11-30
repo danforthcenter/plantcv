@@ -6,7 +6,7 @@ from scipy.spatial.distance import euclidean
 from plantcv.plantcv._helpers import (_iterate_analysis, _cv2_findcontours, _object_composition, _grayscale_to_rgb,
                                       _scale_size, _area_unit)
 from plantcv.plantcv._globals import outputs
-from plantcv.plantcv.within_frame import within_frame
+from plantcv.plantcv.within_frame import _in_frame
 from plantcv.plantcv._globals import params
 from plantcv.plantcv._debug import _debug
 
@@ -75,7 +75,7 @@ def _analyze_size(img, mask, label):
     ellipse_angle = 0
     ellipse_eccentricity = 0
     # Check is object is touching image boundaries (QC)
-    in_bounds = within_frame(mask=mask, label=label)
+    in_bounds = _in_frame(mask=mask)
 
     # Convert grayscale images to color
     img = _grayscale_to_rgb(img)
