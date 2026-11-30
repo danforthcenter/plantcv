@@ -980,8 +980,6 @@ class Spectral(Image):
         """
         return max(self.wavelengths)
 
-    # NOTE property to return all wavelengths from self.meta.wavelengths (however that format works)
-
     @property
     def default_wavelengths(self):
         """Wavelengths used to make thumbnails.
