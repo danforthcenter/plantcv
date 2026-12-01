@@ -107,3 +107,10 @@ def test_morph_combine_bad_input(kwargs):
     morpho = Morph(synthetic.plant_mask(small_object=False))
     with pytest.raises(RuntimeError):
         morpho.combine_segments(**kwargs)
+
+
+def test_morph_sorting_leaves():
+    """Test for PlantCV."""
+    morph = Morph(synthetic.plant_mask(small_object=False), sort=False)
+    morph.sort_objects = True
+    assert morph.unsorted_leaves == 0 and morph.sort_objects
