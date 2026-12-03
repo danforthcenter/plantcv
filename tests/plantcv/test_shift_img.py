@@ -38,10 +38,10 @@ def test_shift_img_bad_side_input(test_data):
 
 
 @pytest.mark.parametrize("side", ["top", "bottom", "left", "right"])
-def test_shift_img_moves_by_number(side, test_data):
+def test_shift_img_moves_by_number(side):
     """Test for PlantCV."""
     # Read in test data
-    img = cv2.imread(test_data.small_rgb_img)
+    img = np.random.randint(0, 255, (500, 500, 3), dtype=np.uint8)
     row, col = img.shape[0] // 2, img.shape[1] // 2
     marker = np.zeros_like(img)
     marker[row, col] = 255
@@ -53,27 +53,27 @@ def test_shift_img_moves_by_number(side, test_data):
 
 
 @pytest.mark.parametrize("side", ["top", "bottom", "left", "right"])
-def test_shift_img_number_equals_dimension_error(side, test_data):
+def test_shift_img_number_equals_dimension_error(side):
     """Test for PlantCV."""
     # Read in test data
-    img = cv2.imread(test_data.small_rgb_img)
+    img = np.random.randint(0, 255, (500, 500, 3), dtype=np.uint8)
     number = img.shape[0] if side in ("top", "bottom") else img.shape[1]
     with pytest.raises(RuntimeError):
         _ = shift_img(img=img, number=number, side=side)
 
 
-def test_shift_img_number_below_dimension(test_data):
+def test_shift_img_number_below_dimension():
     """Test for PlantCV."""
     # Read in test data
-    img = cv2.imread(test_data.small_rgb_img)
+    img = np.random.randint(0, 255, (500, 500, 3), dtype=np.uint8)
     # The largest valid shift on each axis still returns the input shape
     assert shift_img(img=img, number=img.shape[0] - 1, side="top").shape == img.shape
     assert shift_img(img=img, number=img.shape[1] - 1, side="right").shape == img.shape
 
 
-def test_shift_img_non_integer_number(test_data):
+def test_shift_img_non_integer_number():
     """Test for PlantCV."""
     # Read in test data
-    img = cv2.imread(test_data.small_rgb_img)
+    img = np.random.randint(0, 255, (500, 500, 3), dtype=np.uint8)
     with pytest.raises(RuntimeError):
         _ = shift_img(img=img, number=20.5, side="top")
