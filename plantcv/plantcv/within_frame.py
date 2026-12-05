@@ -34,6 +34,31 @@ def within_frame(mask, border_width=1, label=None):
     if len(np.shape(mask)) > 2 or not _is_binary(mask):
         fatal_error("Mask should be a binary image of 0 and nonzero values.")
 
+    in_bounds = _in_frame(mask, border_width)
+
+    outputs.add_observation(sample=label, variable='in_bounds', trait='whether the plant goes out of bounds ',
+                            method='plantcv.plantcv.within_frame', scale='none', datatype=bool,
+                            value=in_bounds, label='none')
+
+    return in_bounds
+
+
+def _in_frame(mask, border_width=1):
+    """Helper to generate within-bounds boolean for within_frame and analyze.size
+
+    Parameters:
+    -----------
+    mask : numpy.ndarray
+        Binary image containing zero and nonzero values.
+    border_width : int, optional
+        Distance from the image border considered out of frame. The default
+        is 1.
+
+    Returns:
+    --------
+    boolean, True if the object is contained entirely within the image.
+
+    """
     # First column
     first_col = mask[:, range(0, border_width)]
 
@@ -50,9 +75,5 @@ def within_frame(mask, border_width=1, label=None):
 
     out_of_bounds = bool(np.count_nonzero(border_pxs))
     in_bounds = not out_of_bounds
-
-    outputs.add_observation(sample=label, variable='in_bounds', trait='whether the plant goes out of bounds ',
-                            method='plantcv.plantcv.within_frame', scale='none', datatype=bool,
-                            value=in_bounds, label='none')
 
     return in_bounds
