@@ -129,7 +129,7 @@ def test_analyze_morphology_with_cycles():
     with pytest.raises(RuntimeError):
         _ = analyze_morphology(morpho, size=3, label="default")
 
-    
+
 def test_segment_euclidean_length_bad_input():
     """Test for PlantCV."""
     # A closed diamond has no tips, so it cannot be measured end to end
