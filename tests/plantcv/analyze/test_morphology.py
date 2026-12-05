@@ -122,6 +122,14 @@ def test_analyze_morphology_from_mask():
     assert np.isclose(obs["stem_length"]["value"], 45.09779)
 
 
+def test_analyze_morphology_with_cycles():
+    """Test for PlantCV."""
+    morpho = Morph(synthetic.plant_mask(small_object=False))
+    morpho.pruned_skeleton = synthetic.skeleton(cycle=True)
+    with pytest.raises(RuntimeError):
+        _ = analyze_morphology(morpho, size=3, label="default")
+
+
 def test_segment_euclidean_length_bad_input():
     """Test for PlantCV."""
     # A closed diamond has no tips, so it cannot be measured end to end

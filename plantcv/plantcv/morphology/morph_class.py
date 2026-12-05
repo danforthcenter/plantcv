@@ -15,7 +15,7 @@ from plantcv.plantcv._helpers import (_cv2_findcontours, _iterative_prune, _imag
 
 
 class Morph:
-    def __init__(self, mask, first_stem=True):
+    def __init__(self, mask, first_stem=True, sort=True):
         """Initialize morph class
 
         Parameters
@@ -38,6 +38,8 @@ class Morph:
         self._cycles = 0
         self._leaf_tips = []
         self._branch_points = []
+        self._sort_objects = sort
+        self._unsorted_leaves = 0
         self._align_objects()
 
     # `mask`
@@ -132,6 +134,22 @@ class Morph:
     def branch_points(self, new_points):
         """Update leaf tips"""
         self._branch_points = new_points
+
+    # `sorting of objects`
+    @property
+    def sort_objects(self):
+        """Logical, should objects be sorted"""
+        return self._sort_objects
+
+    @sort_objects.setter
+    def sort_objects(self, new_sort):
+        """Update sorting"""
+        self._sort_objects = new_sort
+
+    @property
+    def unsorted_leaves(self):
+        """The number of unsorted (removed) leaves"""
+        return self._unsorted_leaves
 
     # `Making and segmenting a skeleton`
     def _skeletonize(self):
@@ -341,23 +359,25 @@ class Morph:
 
     def _align_objects(self):
         """Align leaf_tips and branch_points so that the order of each list matches along leaf objects"""
-        skel_img = self.skeleton
-        leaf_objects = self.leaves
+        if self._sort_objects:
+            skel_img = self.skeleton
+            leaf_objects = self.leaves
 
-        tip_list, branch_point_list, sortable_objs = _find_segment_ends(
-            skel_img, leaf_objects, size=1
-        )
+            tip_list, branch_point_list, sortable_objs = _find_segment_ends(
+                skel_img, leaf_objects, size=1
+            )
 
-        d = {}
-        for i, coord in enumerate(branch_point_list):
-            d[i] = coord[1]  # y-coord is the key and index the value
-        values = list(d.values())
-        sorted_key_index = np.argsort(values)
-        sorted_objs = [sortable_objs[i] for i in sorted_key_index[::-1]]
+            d = {}
+            for i, coord in enumerate(branch_point_list):
+                d[i] = coord[1]  # y-coord is the key and index the value
+            values = list(d.values())
+            sorted_key_index = np.argsort(values)
+            sorted_objs = [sortable_objs[i] for i in sorted_key_index[::-1]]
 
-        self.leaves = sorted_objs
-        self.leaf_tips = tip_list
+            self.leaves = sorted_objs
+            self.leaf_tips = tip_list
 
-        self._leaves = sorted_objs
-        self._branch_points = branch_point_list
-        self._leaf_tips = tip_list
+            self._leaves = sorted_objs
+            self._branch_points = branch_point_list
+            self._leaf_tips = tip_list
+            self._unsorted_leaves = len(leaf_objects) - len(sorted_objs)

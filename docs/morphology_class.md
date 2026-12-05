@@ -2,7 +2,7 @@
 
 Object to store morphology elements including skeletonized mask, stem and leaf contours, and masks/images.
 
-**plantcv.Morph**(*mask, first_stem=True*)
+**plantcv.Morph**(*mask, first_stem=True, sort=True*)
 
 **returns** `Morph` class object
 
@@ -18,6 +18,8 @@ Object to store morphology elements including skeletonized mask, stem and leaf c
 	- cycles - Numeric, number of cycles in the skeleton. Downstream tools may fail if cycles > 0. If cycles are detected and debug is plot/print then they will be plotted when the attribute is accessed.
 	- leaf_tips - list of points representing leaf (and stem) tips.
 	- branch_points - list of points representing branch points.
+	- sort_objects - Logical, should leaves (leaf tips) be aligned to branch points? This inherits from the `sort` argument on initialization and can be reset as desired by assigning a new boolean value to the attribute. If True then objects are aligned and some may be removed. If any are removed then the number of removed objects is tracked in the `unsorted_leaves` attribute.
+	- unsorted_leaves - Number of leaves that were unsorted and removed from the skeleton, this is reported by [`plantcv.analyze.morphology`](analyze_morphology.md) where it may be useful in finding problems when tracking leaves over time.
 
 - **Methods**
     - **morph.prune**(*size=0, first_stem=True, reprune=False*)

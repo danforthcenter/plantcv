@@ -1,7 +1,8 @@
 import os
 import numpy as np
 from plantcv.plantcv._debug import _debug
-from plantcv.plantcv._globals import params
+from plantcv.plantcv._globals import params, outputs
+from plantcv.plantcv.fatal_error import fatal_error
 from plantcv.plantcv.morphology.analyze_stem import _analyze_stem
 from plantcv.plantcv.morphology.segment_angle import _segment_angle
 from plantcv.plantcv.morphology.segment_width import _segment_width
@@ -36,6 +37,17 @@ def morphology(morph_obj, size=20, stems=False, label=None):
     """
     if label is None:
         label = params.sample_label
+    if morph_obj.cycles:
+        fatal_error(f"Morph object contains a cyclical skeleton with {morph_obj.cycles} cycles. " +
+                    "Analysis methods would not be meaningful.")
+
+    outputs.add_observation(sample=label, variable='n_leaves', trait='number of analyzed leaves',
+                            method='plantcv.plantcv.analyze.morphology', scale='none',
+                            datatype=int, value=len(morph_obj.leaves), label=label)
+
+    outputs.add_observation(sample=label, variable='n_unsorted_leaves', trait='number of unsorted leaves',
+                            method='plantcv.plantcv.analyze.morphology', scale='none',
+                            datatype=int, value=morph_obj.unsorted_leaves, label=label)
 
     _segment_path_length(morph=morph_obj, label=label)
     _segment_insertion_angle(morph=morph_obj, size=size, label=label)
