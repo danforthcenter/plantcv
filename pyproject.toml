@@ -34,7 +34,8 @@ dependencies = [
     "imageio >= 2.28",
     "imageio-ffmpeg",
     "pillow",
-    "pillow_heif"
+    "pillow_heif",
+    "sympy"
 ]
 requires-python = ">=3.8"
 authors = [
