@@ -14,7 +14,7 @@ _AVAILABLE_DEFAULT_INDICES_ = {
  "gndvi": gndvi,
  "savi": savi,
  "pri": pri,
- "ari":ari,
+ "ari": ari,
  "ci_rededge": ci_rededge,
  "cri550": cri550,
  "cri700": cri700,
@@ -43,7 +43,7 @@ _AVAILABLE_DEFAULT_INDICES_ = {
  "vari": vari,
  "vi_green": vi_green,
  "wi": wi,
- "ndci": ndci  
+ "ndci": ndci
 }
 
 
