@@ -56,7 +56,7 @@ def test_ndvi(debug, tmpdir):
     default_debug = params.debug
     params.debug_outdir = str(cache)
     params.debug = debug
-    index_array = spectral_index(hsi=synthetic.spectral_data(), index="ndvi", distance=20)
+    index_array = spectral_index(synthetic.spectral_data(), index="ndvi", distance=20)
     params.debug_outdir = debug_outdir
     params.debug = default_debug
     assert np.shape(index_array.array_data) == (2, 3) and np.nanmax(index_array.pseudo_rgb()) == 255

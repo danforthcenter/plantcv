@@ -47,11 +47,11 @@ _AVAILABLE_DEFAULT_INDICES_ = {
 }
 
 
-def spectral_index(hsi, index, distance=20):
+def spectral_index(img, index, distance=20):
     """
     Parameters
     ----------
-    hsi : plantcv.plantcv.Spectral_data object
+    img : plantcv.plantcv.Spectral_data, MS_data, object or numpy array (for some indices)
         Data to calculate index on
     index : str,
         String from available indices or symbolic representation of a formula.
@@ -70,15 +70,15 @@ def spectral_index(hsi, index, distance=20):
     new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
         Index image as a Spectral_data or MS_data object
     """
-    if index in _AVAILABLE_DEFAULT_INDICES_:
-        new_hsi = _AVAILABLE_DEFAULT_INDICES_[index](hsi, distance)
+    if index.lower() in _AVAILABLE_DEFAULT_INDICES_:
+        new_hsi = _AVAILABLE_DEFAULT_INDICES_[index.lower()](img, distance)
     else:
         formula = index
         # Make a Spectral object, mainly for the get_wavelength method
-        sp = Spectral(hsi.array_data, wavelengths=[k for k, _ in hsi.wavelength_dict.items()])
+        sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
         terms = re.findall("(R[0-9]{3,})", formula)
         values = {k: sp.get_wavelength(int(k.strip("R"))) for k in terms}
         new_array = parse_expr(formula, local_dict=values)
         # repackage to a Spectral_data object
-        new_hsi = _package_index(hsi, new_array, method=formula)
+        new_hsi = _package_index(img, new_array, method=formula)
     return new_hsi
