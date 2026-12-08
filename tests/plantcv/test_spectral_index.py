@@ -88,7 +88,7 @@ def test_hsi_formula_index():
     """Test for PlantCV."""
     index_array = spectral_index(synthetic.spectral_data(),
                                  index="((R700 - R341) * R544) / ((R700 - R341) * R544)",
-                                 distance=20)
+                                 distance=60)
     # An index has no wavelengths, so no index can be computed from it
     assert np.allclose(index_array.array_data,
                        np.ones(index_array.array_data.shape, dtype=np.uint8),

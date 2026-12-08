@@ -77,7 +77,7 @@ def spectral_index(img, index, distance=20):
         # Make a Spectral object, mainly for the get_wavelength method
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
         terms = re.findall("(R[0-9]{3,})", formula)
-        values = {k: sp.get_wavelength(int(k.strip("R"))) for k in terms}
+        values = {k: sp.get_wavelength(int(k.strip("R")), distance=distance) for k in terms}
         new_array = parse_expr(formula, local_dict=values)
         # repackage to a Spectral_data object
         new_hsi = _package_index(img, new_array, method=formula)

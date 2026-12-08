@@ -1009,20 +1009,27 @@ class Spectral(Image):
         """
         self._default_wavelengths = None if value is None else list(value)
 
-    def get_wavelength(self, wavelength):
+    def get_wavelength(self, wavelength, distance=20):
         """Extract the band nearest to a wavelength.
 
         Parameters
         ----------
         wavelength : float
             Requested wavelength.
+        distance : int,
+            Max distance to find the nearest wavelength with
 
         Returns
         -------
         Gray
             The nearest band, with the same uri and channel set to that band's wavelength.
         """
-        idx = int(np.argmin(np.abs(np.asarray(self.wavelengths, dtype=float) - wavelength)))
+        distances = np.abs(np.asarray(self.wavelengths, dtype=float) - wavelength)
+        idx = int(np.argmin(distances))
+        wvx = np.min(distances)
+        if wvx > distance:
+            fatal_error(f"Closest wavelength is {wvx} away from target wavelength ({wavelength})" +
+                        ", which is greater than the allowed distance {distance}")
         return Gray(np.asarray(self)[:, :, idx], uri=self.uri, channel=self.wavelengths[idx])
 
     def thumbnail(self):
