@@ -77,7 +77,7 @@ CI_REDEDGE = (R800 / R700) - 1
 
 Index range: -1.0, ∞
 
-**plantcv.spectral_index.ci_rededge**(*hsi, index="ci_rededge", distance=20*)
+**plantcv.spectral_index**(*hsi, index="ci_rededge", distance=20*)
 
 
 ### CRI550
@@ -90,7 +90,7 @@ CRI550 = (1 / R510) - (1 / R550)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.cri550**(*hsi, index="cri550", distance=20*)
+**plantcv.spectral_index**(*hsi, index="cri550", distance=20*)
 
 ### CRI700
 
@@ -502,7 +502,7 @@ VARI = (R550 - R670) / (R550 + R670 - R480)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.vari**(*hsi, index="vari", distance=20*)
+**plantcv.spectral_index**(*hsi, index="vari", distance=20*)
 
 ### VI_GREEN
 
@@ -545,7 +545,7 @@ from plantcv import plantcv as pcv
 pcv.params.debug = "plot"
 
 # Extract NDVI index from the datacube 
-array = pcv.spectral_index.ndvi(hsi=spectral_data, index="ndvi", distance=20)
+array = pcv.spectral_index(hsi=spectral_data, index="ndvi", distance=20)
 ```
 
 **NDVI array image**
