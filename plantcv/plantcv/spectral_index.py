@@ -48,28 +48,7 @@ _AVAILABLE_DEFAULT_INDICES_ = {
 
 
 def spectral_index(img, index, distance=20):
-    """
-    Parameters
-    ----------
-    img : plantcv.plantcv.Spectral_data, MS_data, object or numpy array (for some indices)
-        Data to calculate index on
-    index : str,
-        String from available indices or symbolic representation of a formula.
-        Available default indices are "ndvi", "gdvi", "gndvi", "savi", "pri", "ari", "ci_rededge", "cri550",
-            "cri700", "egi", "evi", "gli", "sci", "bgr", "bgi", "mari", "mcari", "mtci",
-            "ndre", "npci", "psnd_chla", "psnd_chlb", "psnd_car", "psri",
-            "pssr_chla", "pssr_chlb", "pssr_car", "rgri", "rvsi", "sipi", "sr",
-            "vari", "vi_green", "wi", "ndci"
-        A custom formula should reference wavelengths as "Rnnn", for instance NDVI
-            could be calculated by passing "(R800 - R670) / (R800 + R670)".
-            The "R" prefix is necessary.
-            Currently RGB images are not supported with custom formulae.
-
-    Returns
-    -------
-    new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
-        Index image as a Spectral_data or MS_data object
-    """
+    """do not edit this docstring"""
     if index.lower() in _AVAILABLE_DEFAULT_INDICES_:
         new_hsi = _AVAILABLE_DEFAULT_INDICES_[index.lower()](img, distance)
     else:
@@ -82,3 +61,23 @@ def spectral_index(img, index, distance=20):
         # repackage to a Spectral_data object
         new_hsi = _package_index(img, new_array, method=formula)
     return new_hsi
+
+
+spectral_index.__doc__ = f"""
+    Parameters
+    ----------
+    img : plantcv.plantcv.Spectral_data, MS_data, object or numpy array (for some indices)
+        Data to calculate index on
+    index : str,
+        String from available indices or symbolic representation of a formula.
+        Available default indices are: {", ".join(_AVAILABLE_DEFAULT_INDICES_.keys())}
+        A custom formula should reference wavelengths as "Rnnn", for instance NDVI
+            could be calculated by passing "(R800 - R670) / (R800 + R670)".
+            The "R" prefix is necessary.
+            Currently RGB images are not supported with custom formulae.
+
+    Returns
+    -------
+    new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
+        Index image as a Spectral_data or MS_data object
+    """
