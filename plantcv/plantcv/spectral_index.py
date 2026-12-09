@@ -2,9 +2,9 @@ import re
 import os
 import numpy as np
 from sympy import lambdify
+from sympy.parsing.sympy_parser import parse_expr
 from plantcv.plantcv._debug import _debug
 from plantcv.plantcv._globals import params
-from sympy.parsing.sympy_parser import parse_expr
 from plantcv.plantcv.classes import Spectral, Spectral_data, MS_data
 
 
@@ -53,7 +53,7 @@ def spectral_index(img, index, distance=20):
     if isinstance(img, (Spectral_data, MS_data)):
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
     elif isinstance(img, np.ndarray):  # NOTE will break if we implement Spectral class fully
-        sp = Spectral(img, wavelengths = [460, 530, 700])  # rough BGR wavelength
+        sp = Spectral(img, wavelengths=[460, 530, 700])  # rough BGR wavelength
         img = Spectral_data(array_data=img,
                             max_wavelength=0,
                             min_wavelength=0,

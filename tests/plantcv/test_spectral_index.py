@@ -69,11 +69,7 @@ def test_hsi_index(name, distance, formula):
     index_array = spectral_index(synthetic.spectral_data(), index=name, distance=distance)
     assert index_array.array_type == "index_" + name
     assert np.shape(index_array.array_data) == (2, 3) and np.nanmax(index_array.pseudo_rgb()) == 255
-    # EGI, GLI, SCI, BGR and BGI compute in float32, and the other indices in float64
-    if index_array.array_data.dtype == np.float32:
-        np.testing.assert_allclose(index_array.array_data, formula(), rtol=0, atol=1e-6)
-    else:
-        np.testing.assert_allclose(index_array.array_data, formula(), rtol=1e-6)
+    np.testing.assert_allclose(index_array.array_data, formula(), rtol=1e-6)
 
 
 @pytest.mark.parametrize("name,distance,formula", HSI_INDICES, ids=[i[0] for i in HSI_INDICES])
