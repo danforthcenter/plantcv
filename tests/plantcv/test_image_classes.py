@@ -346,7 +346,7 @@ def test_spectral_get_wavelength():
     assert np.array_equal(band, np.asarray(cube)[:, :, 3])
 
 
-def test_spectral_get_wavelength():
+def test_spectral_get_wavelength_distance_error():
     """Test that get_wavelength errors distance that is too small."""
     cube = make_image("spectral")
     with pytest.raises(RuntimeError):
