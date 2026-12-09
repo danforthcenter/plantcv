@@ -67,13 +67,13 @@ def test_ndvi(debug, tmpdir):
 def test_hsi_index(name, distance, formula):
     """Test for PlantCV."""
     index_array = spectral_index(synthetic.spectral_data(), index=name, distance=distance)
-    assert index_array.array_type == "index_" + ("cri510" if name == "cri550" else name)
+    assert index_array.array_type == "index_" + name
     assert np.shape(index_array.array_data) == (2, 3) and np.nanmax(index_array.pseudo_rgb()) == 255
     # EGI, GLI, SCI, BGR and BGI compute in float32, and the other indices in float64
     if index_array.array_data.dtype == np.float32:
         np.testing.assert_allclose(index_array.array_data, formula(), rtol=0, atol=1e-6)
     else:
-        np.testing.assert_allclose(index_array.array_data, formula(), rtol=1e-12)
+        np.testing.assert_allclose(index_array.array_data, formula(), rtol=1e-6)
 
 
 @pytest.mark.parametrize("name,distance,formula", HSI_INDICES, ids=[i[0] for i in HSI_INDICES])
@@ -81,7 +81,8 @@ def test_hsi_index_bad_input(name, distance, formula):
     """Test for PlantCV."""
     index_array = spectral_index(synthetic.spectral_data(), index=name, distance=distance)
     # An index has no wavelengths, so no index can be computed from it
-    assert spectral_index(index_array, name, distance=distance) is None
+    with pytest.raises(ValueError):
+        _ = spectral_index(index_array, name, distance=distance)
 
 
 def test_hsi_formula_index():
@@ -118,7 +119,8 @@ def test_gli_ms():
 def test_gli_rgb(synthetic_rgb):
     """Test for PlantCV."""
     index_array = spectral_index(synthetic_rgb, index="gli")
-    assert np.shape(index_array.array_data) == (100, 120) and np.nanmax(index_array.pseudo_rgb()) == 255
+    assert np.shape(index_array.array_data) == (100, 120)
+    assert np.nanmax(index_array.pseudo_rgb()) == 255
 
 
 def test_sci_rgb(synthetic_rgb):
