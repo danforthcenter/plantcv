@@ -4,7 +4,7 @@ from unittest import mock
 import cv2
 import numpy as np
 import pytest
-from plantcv.plantcv.classes import Image, Color, Gray, Mask, LabeledMask, Spectral
+from plantcv.plantcv.classes import Image, Color, Gray, Mask, LabeledMask, Spectral, SpectralIndex
 
 
 LEAF_KINDS = ["color", "gray", "mask", "labeled_mask", "spectral"]
@@ -85,6 +85,7 @@ def test_kinds_are_siblings():
     lambda: Spectral(np.zeros((2, 2, 3))),
     lambda: Spectral(np.zeros((2, 2)), wavelengths=[500, 600]),
     lambda: Spectral(np.zeros((2, 2, 3)), wavelengths=[500, 600]),
+    lambda: SpectralIndex(np.zeros((3, 3, 3))),
 ])
 def test_validation_errors(build):
     """Test that invalid input raises ValueError."""
