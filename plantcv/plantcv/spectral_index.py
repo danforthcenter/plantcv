@@ -78,10 +78,10 @@ def spectral_index(img, index, distance=20):
                                    distance=distance).view(np.ndarray).astype(float) for k in terms}
     new_array = lambdify(list(values), parse_expr(formula, evaluate=False), "numpy")(*values.values())
     # repackage to a SpectralIndex object
-    gray = SpectralIndex(raw_index, uri=None, channel=method)
+    gray = SpectralIndex(new_array, uri=None, channel=index)
 
     if params.debug:
-        _debug(visual=gray.thumbnail(), filename=os.path.join(params.debug_outdir, f"{params.device}_{method}_index.png"))
+        _debug(visual=gray.thumbnail(), filename=os.path.join(params.debug_outdir, f"{params.device}_{index}_index.png"))
 
     return gray
 
