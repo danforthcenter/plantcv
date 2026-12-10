@@ -1062,7 +1062,7 @@ class Spectral(Image):
         """
         self._default_wavelengths = None if value is None else list(value)
 
-    def get_wavelength(self, wavelength, distance=20):
+    def get_wavelength(self, wavelength, distance=float("inf")):
         """Extract the band nearest to a wavelength.
 
         Parameters

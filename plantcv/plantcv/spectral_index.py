@@ -5,6 +5,7 @@ from sympy import lambdify
 from sympy.parsing.sympy_parser import parse_expr
 from plantcv.plantcv._debug import _debug
 from plantcv.plantcv._globals import params
+from plantcv.plantcv.fatal_error import fatal_error
 from plantcv.plantcv.classes import SpectralIndex, Spectral, Spectral_data, MS_data
 
 
@@ -73,6 +74,9 @@ def spectral_index(img, index, distance=20):
     else:
         formula = index
     # parse and execute formula
+    bad_formula = re.search("[a-zA-QS-Z]", formula)
+    if bad_formula:
+        fatal_error("Index formula can only contain math operations, numbers, and wavelengths denoted as 'R123' numbers.")
     terms = re.findall("(R[0-9]{3,})", formula)
     values = {k: sp.get_wavelength(int(k.strip("R")),
                                    distance=distance).view(np.ndarray).astype(float) for k in terms}

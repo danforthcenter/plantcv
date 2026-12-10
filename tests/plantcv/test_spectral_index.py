@@ -91,6 +91,14 @@ def test_hsi_formula_index():
                        np.ones(index_array.shape, dtype=np.uint8),
                        equal_nan=True)
 
+def test_hsi_bad_formula():
+    """Test for PlantCV."""
+    # An index has no wavelengths, so no index can be computed from it
+    with pytest.raises(RuntimeError):
+        _ = spectral_index(synthetic.spectral_data(),
+                                 index="exec mycode ((R700 - R341) * R544) / ((R700 - R341) * R544)",
+                                 distance=60)
+
 
 def test_egi_rgb(synthetic_rgb):
     """Test for PlantCV."""
