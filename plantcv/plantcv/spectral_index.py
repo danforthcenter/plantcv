@@ -4,6 +4,7 @@ from plantcv.plantcv.spectral_indices.known_indices import (ndvi, gdvi, gndvi, s
                                                             pssr_chla, pssr_chlb, pssr_car, rgri, rvsi, sipi, sr,
                                                             vari, vi_green, wi, ndci, _package_index)
 from plantcv.plantcv.classes import Spectral
+from plantcv.plantcv.fatal_error import fatal_error
 from sympy.parsing.sympy_parser import parse_expr
 import re
 
@@ -76,6 +77,9 @@ def spectral_index(img, index, distance=20):
         formula = index
         # Make a Spectral object, mainly for the get_wavelength method
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
+        bad_formula = re.search("[a-zA-QS-Z]", formula)
+        if bad_formula:
+            fatal_error("Index formula can only contain math operations, numbers, and wavelengths denoted as 'R123' numbers.")
         terms = re.findall("(R[0-9]{3,})", formula)
         values = {k: sp.get_wavelength(int(k.strip("R")), distance=distance) for k in terms}
         new_array = parse_expr(formula, local_dict=values)
