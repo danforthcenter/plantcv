@@ -7,7 +7,7 @@ indices. There is also a parameter to allow some flexibility if the required wav
 
 **plantcv.spectral_index**(*img, index, distance=20*)
 
-**returns** calculated index array (instance of `Spectral_data` or `MS_data` class).
+**returns** calculated index array (instance of [`SpectralIndex` class](image_classes.md)).
 
 - **Parameters:**
     - img      - Hyperspectral, Multispectral, or RGB image. RGB image is only appropriate input for "egi", "gli", and "sci" modes.

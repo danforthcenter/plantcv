@@ -26,6 +26,7 @@ nav:
 - 'Standard Workflow Tools':
   - 'Inputs and Outputs':
     - 'Global parameters': params.md
+    - 'Image Classes': image_clases.md
     - 'Read Image': read_image.md
     - 'Read Raw Image (bayer)': read_bayer.md
     - 'Read Multispectral images': multispec_read_ms.md
