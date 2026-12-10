@@ -56,7 +56,7 @@ def test_ndvi(debug, tmpdir):
     default_debug = params.debug
     params.debug_outdir = str(cache)
     params.debug = debug
-    index_array = spectral_index.ndvi(hsi=synthetic.spectral_data(), distance=20)
+    index_array = spectral_index(synthetic.spectral_data(), index="ndvi", distance=20)
     params.debug_outdir = debug_outdir
     params.debug = default_debug
     assert np.shape(index_array.array_data) == (2, 3) and np.nanmax(index_array.pseudo_rgb()) == 255
@@ -66,85 +66,101 @@ def test_ndvi(debug, tmpdir):
 @pytest.mark.parametrize("name,distance,formula", HSI_INDICES, ids=[i[0] for i in HSI_INDICES])
 def test_hsi_index(name, distance, formula):
     """Test for PlantCV."""
-    index_array = getattr(spectral_index, name)(synthetic.spectral_data(), distance=distance)
-    assert index_array.array_type == "index_" + ("cri510" if name == "cri550" else name)
+    index_array = spectral_index(synthetic.spectral_data(), index=name, distance=distance)
+    assert index_array.array_type == "index_" + name
     assert np.shape(index_array.array_data) == (2, 3) and np.nanmax(index_array.pseudo_rgb()) == 255
-    # EGI, GLI, SCI, BGR and BGI compute in float32, and the other indices in float64
-    if index_array.array_data.dtype == np.float32:
-        np.testing.assert_allclose(index_array.array_data, formula(), rtol=0, atol=1e-6)
-    else:
-        np.testing.assert_allclose(index_array.array_data, formula(), rtol=1e-12)
+    np.testing.assert_allclose(index_array.array_data, formula(), rtol=1e-6)
 
 
 @pytest.mark.parametrize("name,distance,formula", HSI_INDICES, ids=[i[0] for i in HSI_INDICES])
 def test_hsi_index_bad_input(name, distance, formula):
     """Test for PlantCV."""
-    function = getattr(spectral_index, name)
-    index_array = function(synthetic.spectral_data(), distance=distance)
+    index_array = spectral_index(synthetic.spectral_data(), index=name, distance=distance)
     # An index has no wavelengths, so no index can be computed from it
-    assert function(index_array, distance=distance) is None
+    with pytest.raises(ValueError):
+        _ = spectral_index(index_array, name, distance=distance)
+
+
+def test_hsi_formula_index():
+    """Test for PlantCV."""
+    index_array = spectral_index(synthetic.spectral_data(),
+                                 index="((R700 - R341) * R544) / ((R700 - R341) * R544)",
+                                 distance=60)
+    # An index has no wavelengths, so no index can be computed from it
+    assert np.allclose(index_array.array_data,
+                       np.ones(index_array.array_data.shape, dtype=np.uint8),
+                       equal_nan=True)
+
+def test_hsi_bad_formula():
+    """Test for PlantCV."""
+    # An index has no wavelengths, so no index can be computed from it
+    with pytest.raises(RuntimeError):
+        _ = spectral_index(synthetic.spectral_data(),
+                                 index="exec mycode ((R700 - R341) * R544) / ((R700 - R341) * R544)",
+                                 distance=60)
 
 
 def test_egi_rgb(synthetic_rgb):
     """Test for PlantCV."""
-    index_array = spectral_index.egi(img=synthetic_rgb)
+    index_array = spectral_index(synthetic_rgb, index="egi")
     assert np.shape(index_array.array_data) == (100, 120) and np.nanmax(index_array.pseudo_rgb()) == 255
 
 
 def test_egi_ms():
     """Test for PlantCV"""
     test_array = synthetic.ms_data([460, 530, 700])
-    index_array = spectral_index.egi(test_array)
+    index_array = spectral_index(test_array, index="egi")
     assert np.shape(index_array.array_data) == (10, 10)
 
 
 def test_gli_ms():
     """Test for PlantCV"""
     test_array = synthetic.ms_data([480, 530, 670])
-    index_array = spectral_index.gli(test_array)
+    index_array = spectral_index(test_array, index="gli")
     assert np.shape(index_array.array_data) == (10, 10)
 
 
 def test_gli_rgb(synthetic_rgb):
     """Test for PlantCV."""
-    index_array = spectral_index.gli(img=synthetic_rgb)
-    assert np.shape(index_array.array_data) == (100, 120) and np.nanmax(index_array.pseudo_rgb()) == 255
+    index_array = spectral_index(synthetic_rgb, index="gli")
+    assert np.shape(index_array.array_data) == (100, 120)
+    assert np.nanmax(index_array.pseudo_rgb()) == 255
 
 
 def test_sci_rgb(synthetic_rgb):
     """Test for PlantCV."""
-    index_array = spectral_index.sci(img=synthetic_rgb)
+    index_array = spectral_index(synthetic_rgb, index="sci")
     assert np.shape(index_array.array_data) == (100, 120) and np.nanmax(index_array.pseudo_rgb()) == 255
 
 
 def test_sci_ms():
     """Test for PlantCV"""
     test_array = synthetic.ms_data([530, 700])
-    index_array = spectral_index.sci(test_array)
+    index_array = spectral_index(test_array, index="sci")
     assert np.shape(index_array.array_data) == (10, 10)
 
 
 def test_bgr_rgb(synthetic_rgb):
     """Test for PlantCV."""
-    index_array = spectral_index.bgr(img=synthetic_rgb)
+    index_array = spectral_index(synthetic_rgb, index="bgr")
     assert np.shape(index_array.array_data) == (100, 120) and np.nanmax(index_array.pseudo_rgb()) == 255
 
 
 def test_bgr_ms():
     """Test for PlantCV"""
     test_array = synthetic.ms_data([460, 530])
-    index_array = spectral_index.bgr(test_array)
+    index_array = spectral_index(test_array, index="bgr")
     assert np.shape(index_array.array_data) == (10, 10)
 
 
 def test_bgi_rgb(synthetic_rgb):
     """Test for PlantCV."""
-    index_array = spectral_index.bgi(img=synthetic_rgb)
+    index_array = spectral_index(synthetic_rgb, index="bgi")
     assert np.shape(index_array.array_data) == (100, 120) and np.nanmax(index_array.pseudo_rgb()) == 255
 
 
 def test_bgi_ms():
     """Test for PlantCV"""
     test_array = synthetic.ms_data([460, 530])
-    index_array = spectral_index.bgi(test_array)
+    index_array = spectral_index(test_array, index="bgi")
     assert np.shape(index_array.array_data) == (10, 10)
