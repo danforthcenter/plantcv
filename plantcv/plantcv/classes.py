@@ -824,6 +824,58 @@ class Gray(Image):
             raise ValueError(f"Gray images must be 2-dimensional, got {self.ndim} dimensions.")
 
 
+class SpectralIndex(Gray):
+    """Single-channel grayscale image of a spectral index.
+
+    Parameters
+    ----------
+    input_array : numpy.ndarray
+        Image data with shape (height, width).
+    uri : str, optional
+        Uniform resource identifier of the source file.
+    channel : str or float, optional
+        Source of the channel, e.g. a color channel label or a wavelength.
+
+    Attributes
+    ----------
+    uri : str or None
+        Uniform resource identifier of the source file.
+    channel : str, float, or None
+        Source of the channel.
+
+    Raises
+    ------
+    ValueError
+        If the data are not 2-dimensional.
+    """
+    _meta = Gray._meta
+
+    def __new__(cls, input_array, uri=None, channel=None):
+        """Create a new SpectralIndex image."""
+        return cls._create(input_array, uri, channel=channel)
+
+    def _validate(self):
+        """Validate the image data."""
+        if self.ndim != 2:
+            raise ValueError(f"SpectralIndex images must be 2-dimensional, got {self.ndim} dimensions.")
+
+    def thumbnail(self):
+        """Create a pseudo color thumbnail for quick visualization.
+
+        Returns
+        -------
+        Color
+            A Color image with channels ("B", "G", "R") built from the index image.
+        """
+        index = self.view(np.ndarray)
+        if np.nanmin(index) < 0:
+            index = index + ((1 + 1e-6) * np.abs(np.nanmin(index)))  # nudge to positive for numpy power calculation
+        index_gamma = index ** (1 / 2.2)
+        # Scale each of the channels up to 255
+        rescaled = _rescale(index_gamma)
+        return Gray(rescaled, uri=self.uri, channel="thumbnail")
+
+
 class Mask(Image):
     """Binary mask stored as uint8 with values 0 and 255.
 
