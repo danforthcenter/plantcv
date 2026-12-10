@@ -4,7 +4,7 @@ import cv2
 import pytest
 import numpy as np
 from plantcv.plantcv.multispec.read_ms import read_ms
-from plantcv.plantcv.spectral_index.spectral_index import ndvi
+from plantcv.plantcv.spectral_index import spectral_index
 from plantcv.plantcv.classes import MS_data
 
 
@@ -126,5 +126,5 @@ def test_use_ms_in_spectral_index(tmpdir):
     # Read one of the images with read_ms
     ms = read_ms(cache_dir)
     # calculate an index
-    out = ndvi(ms)
+    out = spectral_index(ms, index="ndvi")
     assert isinstance(out, MS_data)
