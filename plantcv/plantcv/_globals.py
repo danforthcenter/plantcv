@@ -351,11 +351,13 @@ def _hash_current_file():
     # check if python is running interactively
     hash_code = None
     import __main__ as main
-    in_file = bool(getattr(main, "__file__", False))
+    py_file_name = getattr(main, "__file__", None)
+    # __file__ can name a path that is not a readable script, e.g. "pytest.exe\__main__.py"
+    # for a console-script launcher on Windows, so only hash it if it is a file
+    in_file = bool(py_file_name) and os.path.isfile(py_file_name)
     in_jupyter = "JPY_SESSION_NAME" in os.environ
     # if in_file then we are in a python script and we'll use it as is
     if in_file:
-        py_file_name = main.__file__
         with open(py_file_name, "rb") as f:
             hash_code = hashlib.sha256(f.read()).hexdigest()
 
