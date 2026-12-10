@@ -5,6 +5,7 @@ from sympy import lambdify
 from sympy.parsing.sympy_parser import parse_expr
 from plantcv.plantcv._debug import _debug
 from plantcv.plantcv._globals import params
+from plantcv.plantcv.fatal_error import fatal_error
 from plantcv.plantcv.classes import Spectral, Spectral_data, MS_data
 
 
