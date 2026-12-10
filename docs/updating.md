@@ -139,6 +139,10 @@ The `plantcv.morphology` submodule has been removed with the functionality moved
 
 - removed, functionality is now part of `plantcv.analyze.morphology`.
 
+##### plantcv.spectral_index
+
+- submodule was removed and became a function `plantcv.spectral_index` with an "index" argument that takes the place of functions previously in that namespace. The new function also returns a `SpectralIndex` class image instead of a `Spectral_data` or `MS_data` object.
+
 #### plantcv.utils
 
 The `plantcv.utils` module has been deleted with `sample_images` moving to `plantcv.parallel`, `json2csv` moving to `plantcv.plantcv`, and `tabulate_bayes_classes` moving to `plantcv.learn`. Command-line interfaces are still available for `sample_images` [plantcv-sample](tools.md#plantcv-parallel) and `tabulate_bayes_classes` as [plantcv-learn tabulate_bayes_classes](tools.md#training-machine-learning-models).
@@ -159,11 +163,6 @@ Speed improvement was applied to `plantcv.roi.filter` and the `quick_filter` fun
 #### plantcv.segment_image_series
 
 Changed `imgs_paths` argument to `source` for flexibility with a single directory or a list of filepaths. Also changed the rois argument to take a [`plantcv.plantcv.Objects`](objects.md) class object.
-
-#### plantcv.spectral_index.egi
-
-Renamed the input parameter `rgb_img` to `img` to reflect the flexibility of using the [EGI index function](spectral_index.md)
-with RGB and hyperspectral data.
 
 #### plantcv.report_size_marker_area
 
@@ -1424,143 +1423,176 @@ Below is an overview of all updates to function signatures through the developme
 * pre v5.0: Untracked
 * post v5.0: Spectral_data_instance = **plantcv.Spectral_data**(*array_data, max_wavelength, min_wavelength, max_value, min_value, d_type, wavelength_dict, samples, lines, interleave, wavelength_units, array_type, pseudo_rgb, filename, default_bands, byte_order=0, file_type="ENVI", header_offset=0, metadata=None*)
 
+#### plantcv.spectral_index
+
+* pre v5.0: NA, was a submodule
+* post v5.0: spectralindex_object = **plantcv.spectral_index**(*img, index, distance=20*)
+
 #### plantcv.spectral_index.ari
 
 * post v3.8: array = **plantcv.spectral_index.ari**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.bgi
 
 * post v5.0: array = **plantcv.spectral_index.bgi**(*img, distance=40*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.bgr
 
 * post v5.0: array = **plantcv.spectral_index.bgr**(*img, distance=40*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.ci_rededge
 
 * post v3.8: array = **plantcv.spectral_index.ci_rededge**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.cri550
 
 * post v3.8: array = **plantcv.spectral_index.cri550**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.cri700
 
 * post v3.8: array = **plantcv.spectral_index.cri700**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.egi
 
 * post v3.8: array = **plantcv.spectral_index.egi**(*rgb_img*)
 * post v4.4: array = **plantcv.spectral_index.egi**(*rgb_img, distance=40*)
-* post v5.0: array = **plantcv.spectral_index.egi**(*img, distance=40*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.evi
 
 * post v3.8: array = **plantcv.spectral_index.evi**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.gdvi
 
 * post v3.8: array = **plantcv.spectral_index.gdvi**(*hsi, distance=20*)
-
-#### plantcv.spectral_index.gndvi
-
-* post v5.0: array = **plantcv.spectral_index.gndvi**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.gli
 
 * post v4.4: array = **plantcv.spectral_index.gli**(*img, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.mari
 
 * post v3.8: array = **plantcv.spectral_index.mari**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.mcari
 
 * post v3.8: array = **plantcv.spectral_index.mcari**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.mtci
 
 * post v3.8: array = **plantcv.spectral_index.mtci**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.ndre
 
 * post v3.8: array = **plantcv.spectral_index.ndre**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.ndvi
 
 * post v3.8: array = **plantcv.spectral_index.ndvi**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.npci
 
 * post v4.4: array = **plantcv.spectral_index.npci**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.pri
 
 * post v3.8: array = **plantcv.spectral_index.pri**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.psnd_car
 
 * post v3.8: array = **plantcv.spectral_index.psnd_car**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.psnd_chla
 
 * post v3.8: array = **plantcv.spectral_index.psnd_chla**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.psnd_chlb
 
 * post v3.8: array = **plantcv.spectral_index.psnd_chlb**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.psri
 
 * post v3.8: array = **plantcv.spectral_index.psri**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.pssr_car
 
 * post v3.8: array = **plantcv.spectral_index.pssr_car**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.pssr_chla
 
 * post v3.8: array = **plantcv.spectral_index.pssr_chla**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.pssr_chlb
 
 * post v3.8: array = **plantcv.spectral_index.pssr_chlb**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.rgri
 
 * post v3.8: array = **plantcv.spectral_index.rgri**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.rvsi
 
 * post v3.8: array = **plantcv.spectral_index.rvsi**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.savi
 
 * post v3.8: array = **plantcv.spectral_index.savi**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.sci
 
 * post v5.0: array = **plantcv.spectral_index.sci**(*img, distance=40*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.sipi
 
 * post v3.8: array = **plantcv.spectral_index.sipi**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.sr
 
 * post v3.8: array = **plantcv.spectral_index.sr**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.vari
 
 * post v3.8: array = **plantcv.spectral_index.vari**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.vi_green
 
 * post v3.8: array = **plantcv.spectral_index.vi_green**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.spectral_index.wi
 
 * post v3.8: array = **plantcv.spectral_index.wi**(*hsi, distance=20*)
+* post v5.0: NA, see **plantcv.spectral_index**
 
 #### plantcv.stdev_filter
 
