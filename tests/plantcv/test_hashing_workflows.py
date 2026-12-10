@@ -97,3 +97,12 @@ def test_no_file(monkeypatch):
     monkeypatch.setattr(main, "__file__", False)
     hc1 = _hash_current_file()
     assert hc1 is None
+
+
+def test_main_file_not_a_file(tmpdir, monkeypatch):
+    """Test for PlantCV."""
+    # e.g. a Windows console-script launcher sets __file__ to "<launcher>.exe\__main__.py"
+    import __main__ as main
+    monkeypatch.setattr(main, "__file__", os.path.join(str(tmpdir), "pytest.exe", "__main__.py"))
+    monkeypatch.delenv("JPY_SESSION_NAME", raising=False)
+    assert _hash_current_file() is None
