@@ -77,10 +77,13 @@ def spectral_index(img, index, distance=20):
     values = {k: sp.get_wavelength(int(k.strip("R")),
                                    distance=distance).view(np.ndarray).astype(float) for k in terms}
     new_array = lambdify(list(values), parse_expr(formula, evaluate=False), "numpy")(*values.values())
-    # repackage to a Spectral_data object
-    gray_index = _package_index(img, new_array, method=index)
+    # repackage to a SpectralIndex object
+    gray = SpectralIndex(raw_index, uri=None, channel=method)
 
-    return gray_index
+    if params.debug:
+        _debug(visual=gray.thumbnail(), filename=os.path.join(params.debug_outdir, f"{params.device}_{method}_index.png"))
+
+    return gray
 
 
 spectral_index.__doc__ = f"""
@@ -101,30 +104,3 @@ spectral_index.__doc__ = f"""
     new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
         Index image as a Spectral_data or MS_data object
     """
-
-
-def _package_index(hsi, raw_index, method):
-    """Private function to package raw index array
-    Parameters:
-    -----------
-    hsi       = plantcv.plantcv.Spectral_data or plantcv.plantcv.MS_data,
-        hyperspectral or multispectral data
-    raw_index = numpy.ndarray,
-        raw index array
-    method    = str,
-        index method (e.g. NDVI)
-
-    Returns:
-    --------
-    index     = plantcv.plantcv.Gray object
-        index image
-    """
-    # Find array min and max values
-    obs_max_pixel = float(np.nanmax(raw_index))
-    obs_min_pixel = float(np.nanmin(raw_index))
-    gray = SpectralIndex(raw_index, uri=None, channel=method)
-
-    if params.debug:
-        _debug(visual=gray.thumbnail(), filename=os.path.join(params.debug_outdir, f"{params.device}_{method}_index.png"))
-
-    return gray

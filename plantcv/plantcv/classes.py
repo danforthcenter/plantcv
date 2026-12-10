@@ -848,6 +848,7 @@ class SpectralIndex(Gray):
     ValueError
         If the data are not 2-dimensional.
     """
+
     _meta = Gray._meta
 
     def __new__(cls, input_array, uri=None, channel=None):

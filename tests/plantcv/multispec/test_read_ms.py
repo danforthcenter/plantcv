@@ -4,7 +4,6 @@ import cv2
 import pytest
 import numpy as np
 from plantcv.plantcv.multispec.read_ms import read_ms
-from plantcv.plantcv.spectral_index import spectral_index
 from plantcv.plantcv.classes import MS_data
 
 
