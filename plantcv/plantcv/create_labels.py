@@ -47,8 +47,8 @@ def create_labels(mask, rois=None, roi_type="partial"):
         num_labels = len(rois.contours)
         for i, roi in enumerate(rois):
             iter_mask = _roi_filter(mask=mask, roi=roi, roi_type=roi_type)
-            # Pixel intensity of (i+1) such that the first object has value
-            labeled_mask = labeled_mask + (i+1) * (iter_mask.astype(np.int32) / 255)
+            # Assign so an object in more than one ROI keeps a single label
+            labeled_mask[iter_mask > 0] = i + 1
 
     # Restore debug parameter
     params.debug = debug
