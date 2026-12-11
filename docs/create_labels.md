@@ -9,7 +9,7 @@ Create a labeled mask for analyzing multiple objects in the same image
 - **Parameters:**
     - mask - Binary mask
     - rois - Objects class instance, typically output from [`pcv.roi.multi`](roi_multi.md) or [`pcv.roi.auto_grid`](roi_auto_grid.md), or `None` (default) in the case where each blob is to be treated as a separate object
-    - roi_type - 'partial' (for partially inside, default), 'cutto' (hard cut off at ROI boundary), or 'largest' (keep only the largest contour). Will get ignored if `rois=None`. 
+    - roi_type - 'partial' (for partially inside, default), 'cutto' (hard cut off at ROI boundary), or 'largest' (keep only the largest contour). Will get ignored if `rois=None`. An object kept by more than one ROI gets the label of the last of those ROIs.
 - **Context:**
     - Used to identify and separate multiple objects from a binary mask for downstream analysis. Such as grid of pots or seed scatter images. In the case of single plant and singular Region of Interest, see [`pcv.roi.filter`](roi_filter.md). 
 
