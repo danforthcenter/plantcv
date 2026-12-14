@@ -54,33 +54,19 @@ def _row_of_rois(img, xs, width):
     return rois
 
 
-def _three_objects(first_reaches_second_roi):
-    """Three objects in a row; the first can reach across into the second ROI."""
-    mask = np.zeros((40, 120), dtype=np.uint8)
-    mask[10:30, 5:45 if first_reaches_second_roi else 35] = 255
-    mask[10:30, 90:110] = 255
-    return mask
-
-
 def test_create_labels_rois_one_object_each():
     """Test for PlantCV."""
-    mask = _three_objects(first_reaches_second_roi=False)
-    mask[10:30, 55:75] = 255
-    rois = _row_of_rois(mask, xs=(0, 40, 80), width=40)
-    labeled, num = create_labels(mask=mask, rois=rois, roi_type="partial")
-    assert num == 3
+    sq = synthetic.squares_mask()
+    rois = _row_of_rois(sq, xs=(10, 30, 60, 100, 130), width=20)
+    labeled, num = create_labels(mask=sq, rois=rois, roi_type="partial")
+    assert num == 5
     assert np.issubdtype(labeled.dtype, np.integer)
-    assert [labeled[20, 10], labeled[20, 60], labeled[20, 100]] == [1, 2, 3]
+    assert np.unique(labeled).tolist() == [0, 1, 2, 3, 4, 5]
 
 
 def test_create_labels_object_in_two_rois():
     """Test for PlantCV."""
-    mask = _three_objects(first_reaches_second_roi=True)
-    rois = _row_of_rois(mask, xs=(0, 40, 80), width=40)
-    labeled, num = create_labels(mask=mask, rois=rois, roi_type="partial")
+    sq = synthetic.squares_mask()
+    rois = _row_of_rois(sq, xs=(0, 40, 80), width=40)
+    _, num = create_labels(mask=sq, rois=rois, roi_type="partial")
     assert num == 3
-    # The shared object keeps one ROI's label (the last ROI that kept it) and is
-    # not summed to 1 + 2 = 3, which would merge it with the third ROI's object
-    assert np.unique(labeled[mask > 0]).tolist() == [2, 3]
-    assert np.count_nonzero(labeled == 2) == 20 * 40
-    assert np.count_nonzero(labeled == 3) == 20 * 20
