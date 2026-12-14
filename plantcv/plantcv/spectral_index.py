@@ -108,3 +108,28 @@ spectral_index.__doc__ = f"""
     new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
         Index image as a Spectral_data or MS_data object
     """
+
+
+def available_spectral_indices(img, distance=20):
+    """function"""
+    if isinstance(img, (Spectral_data, MS_data, Spectral)):
+        available_wavelengths = [k for k, _ in img.wavelength_dict.items()]
+    elif isinstance(img, np.ndarray):  # NOTE Color images
+        available_wavelengths = [460, 530, 700]
+
+    available_indices = []
+
+    for name, formula in _AVAILABLE_DEFAULT_INDICES_.items():
+        terms = re.findall("(R[0-9]{3,})", formula)
+        required_wavelengths = [int(k.strip("R")) for k in terms]
+        wave_found = []
+        for wv in required_wavelengths:
+            distances = np.abs(np.asarray(available_wavelengths, dtype=float) - wv)
+            if any(distances < distance):
+                wave_found.append(True)
+            else:
+                wave_found.append(False)
+        if all(wave_found):
+            available_indices.append(name)
+
+    return available_indices
