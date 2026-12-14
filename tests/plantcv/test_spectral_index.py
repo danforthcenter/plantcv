@@ -1,7 +1,7 @@
 import pytest
 import numpy as np
 from plantcv.plantcv._globals import params
-from plantcv.plantcv.spectral_index import spectral_index
+from plantcv.plantcv.spectral_index import spectral_index, _AVAILABLE_DEFAULT_INDICES_
 from tests import synthetic
 
 R = synthetic.reflectance
@@ -46,6 +46,13 @@ HSI_INDICES = [
     ("vi_green", 20, lambda: (R(550) - R(670)) / (R(550) + R(670))),
     ("wi", 20, lambda: R(900) / R(970)),
 ]
+
+
+def test_all_default_spectral_indices_included():
+    """Test for PlantCV"""
+    adi = _AVAILABLE_DEFAULT_INDICES_.keys()
+    hsi = [i[0] for i in HSI_INDICES]
+    assert set(adi) == set(hsi)
 
 
 @pytest.mark.parametrize("debug", ["print", "plot", None])
