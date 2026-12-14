@@ -111,7 +111,21 @@ spectral_index.__doc__ = f"""
 
 
 def available_spectral_indices(img, distance=20):
-    """function"""
+    """
+    List available spectral indices
+
+    Parameters
+    ----------
+    img : plantcv.plantcv.Spectral_data, MS_data, object or numpy array (for some indices)
+        Data to calculate index on
+    distance : int,
+        Acceptable distance from a collected wavelength to the desired wavelength in a formula.
+
+    Returns
+    -------
+    new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
+        Index image as a Spectral_data or MS_data object
+    """
     if isinstance(img, (Spectral_data, MS_data, Spectral)):
         available_wavelengths = [k for k, _ in img.wavelength_dict.items()]
     elif isinstance(img, np.ndarray):  # NOTE Color images
