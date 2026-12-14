@@ -99,6 +99,9 @@ spectral_index.__doc__ = f"""
             could be calculated by passing "(R800 - R670) / (R800 + R670)".
             The "R" prefix is necessary.
             Currently RGB images are not supported with custom formulae.
+    distance : int,
+        Maximum acceptable distance between an observed wavelength
+        and the wavelength desired by a formula. Defaults to 20.
 
     Returns
     -------
