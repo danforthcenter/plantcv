@@ -1,7 +1,4 @@
-import pytest
-import numpy as np
-from plantcv.plantcv._globals import params
-from plantcv.plantcv.spectral_index import available_spectral_indices, _AVAILABLE_DEFAULT_INDICES_
+from plantcv.plantcv.spectral_index import available_spectral_indices
 from tests import synthetic
 
 def test_available_spectral_indices():
