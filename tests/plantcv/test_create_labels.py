@@ -1,6 +1,8 @@
 import numpy as np
-from plantcv.plantcv import create_labels, Objects, params
-from plantcv.plantcv.roi import rectangle
+from plantcv.plantcv.create_labels import create_labels
+from plantcv.plantcv.classes import Objects
+from plantcv.plantcv._globals import params
+from plantcv.plantcv.roi.roi_methods import rectangle
 from tests import synthetic
 
 
