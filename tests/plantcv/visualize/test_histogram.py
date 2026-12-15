@@ -13,6 +13,9 @@ def test_histogram(bins, lb, ub, title, synthetic_gray, synthetic_mask):
     mask = synthetic_mask
     fig_hist, hist_df = histogram(img=img, mask=mask, bins=bins, lower_bound=lb, upper_bound=ub, title=title, hist_data=True)
     assert all([isinstance(fig_hist, Chart), isinstance(hist_df, DataFrame)])
+    assert hist_df["hist_count"].sum() == 816
+    if title is not None:
+        assert fig_hist.to_dict()["title"] == "Include Title"
 
 
 def test_histogram_no_mask(synthetic_gray):

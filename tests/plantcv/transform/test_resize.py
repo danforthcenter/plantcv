@@ -24,22 +24,26 @@ def test_resize_crop(synthetic_gray):
     size = (20, 20)
     resized_im = resize(img=gray_img, size=size, interpolation=None)
     assert resized_im.shape == size
+    assert (resized_im == gray_img[40:60, 50:70]).all()
 
 
 def test_resize_pad(synthetic_gray):
     """Test for PlantCV."""
     gray_img = synthetic_gray
-    size = (100, 100)
+    size = (140, 120)
     resized_im = resize(img=gray_img, size=size, interpolation=None)
-    assert resized_im.shape == size
+    assert resized_im.shape == size[::-1]
+    assert (resized_im[10:110, 10:130] == gray_img).all()
+    assert (resized_im[0:10, :] == 0).all()
 
 
 def test_resize_pad_crop_color(synthetic_gray):
     """Test for PlantCV."""
     color_img = cv2.cvtColor(synthetic_gray, cv2.COLOR_GRAY2BGR)
-    size = (100, 100)
+    size = (100, 140)
     resized_im = resize(img=color_img, size=size, interpolation=None)
     assert resized_im.shape == (size[1], size[0], 3)
+    assert (resized_im[20:120] == color_img[:, 10:110]).all()
 
 
 def test_resize_factor(synthetic_gray):

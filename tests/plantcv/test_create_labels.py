@@ -1,5 +1,8 @@
 import numpy as np
-from plantcv.plantcv import create_labels, Objects, params
+from plantcv.plantcv.create_labels import create_labels
+from plantcv.plantcv.classes import Objects
+from plantcv.plantcv._globals import params
+from plantcv.plantcv.roi.roi_methods import rectangle
 from tests import synthetic
 
 
@@ -42,3 +45,30 @@ def test_create_labels_debug(synthetic_mask):
     params.debug = None
     # Plant and small object
     assert num == 2
+
+
+def _row_of_rois(img, xs, width):
+    """One rectangular ROI per x position, all the full height of the image."""
+    rois = Objects()
+    for x in xs:
+        roi = rectangle(img=img, x=x, y=0, h=img.shape[0], w=width)
+        rois.append(roi.contours[0], roi.hierarchy[0])
+    return rois
+
+
+def test_create_labels_rois_one_object_each():
+    """Test for PlantCV."""
+    sq = synthetic.squares_mask()
+    rois = _row_of_rois(sq, xs=(10, 30, 60, 100, 130), width=20)
+    labeled, num = create_labels(mask=sq, rois=rois, roi_type="partial")
+    assert num == 5
+    assert np.issubdtype(labeled.dtype, np.integer)
+    assert np.unique(labeled).tolist() == [0, 1, 2, 3, 4, 5]
+
+
+def test_create_labels_object_in_two_rois():
+    """Test for PlantCV."""
+    sq = synthetic.squares_mask()
+    rois = _row_of_rois(sq, xs=(0, 40, 80), width=40)
+    _, num = create_labels(mask=sq, rois=rois, roi_type="partial")
+    assert num == 3

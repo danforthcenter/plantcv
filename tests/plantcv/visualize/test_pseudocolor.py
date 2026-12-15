@@ -1,3 +1,4 @@
+import os
 import pytest
 import numpy as np
 from matplotlib.figure import Figure
@@ -23,6 +24,11 @@ def test_pseudocolor(debug, axes, tmpdir, synthetic_mask):
     pseudo_img = pseudocolor(gray_img=img, mask=None, title="Pseudocolored image", axes=axes, bad_mask=mask_bad)
     # Assert the output is a matplotlib figure
     assert isinstance(pseudo_img, Figure)
+    assert len(pseudo_img.axes) == 2
+    if debug == "print":
+        assert os.path.isfile(os.path.join(str(cache_dir), f"{params.device}_pseudocolored.png"))
+    if axes:
+        assert pseudo_img.axes[0].get_title() == "Pseudocolored image"
 
 
 @pytest.mark.parametrize("bkgrd,bkgrd_img,axes",
