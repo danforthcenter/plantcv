@@ -98,10 +98,11 @@ def test_size_small_contour(synthetic_rgb):
     outputs.clear()
     img = synthetic_rgb
     mask = np.zeros(img.shape[:2], dtype=np.uint8)
-    obj_contour = [np.array([[[0, 0]], [[0, 50]], [[50, 50]], [[50, 0]]], dtype=np.int32)]
+    obj_contour = [np.array([[[0, 0]], [[0, 1]], [[1, 1]], [[1, 0]]], dtype=np.int32)]
     mask = cv2.drawContours(mask, obj_contour, -1, (255), thickness=-1)
     _ = analyze_size(img=img, labeled_mask=mask, n_labels=1)
-    assert "defaults" not in outputs.observations
+    assert outputs.observations["default_1"]["convex_hull_vertices"]["value"] == 0
+    assert outputs.observations["default_1"]["object_in_frame"]["value"] == 0
 
 
 def test_size_empty_mask(synthetic_rgb):
