@@ -98,8 +98,9 @@ def _analyze_size(img, mask, label):
         m = cv2.moments(mask, binaryImage=True)
         # Area
         area = m['m00']
-        # Solidity
-        solidity = area / hull_area if hull_area != 0 else 1
+        # Solidity (use contour area so it is consistent with convex hull area)
+        area_c = cv2.contourArea(obj)
+        solidity = area_c / hull_area if hull_area != 0 else 1
         # Perimeter
         perimeter = cv2.arcLength(obj, closed=True)
         # Total edge legnth
