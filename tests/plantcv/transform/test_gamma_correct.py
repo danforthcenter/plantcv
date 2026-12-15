@@ -16,8 +16,8 @@ def test_gamma_correct(synthetic_rgb, synthetic_mask):
     # background is 64, 64, 64
     # fill the plant with 64s and check that everything is 64
     assert (np.unique(np.where(np.expand_dims(mask, -1) > 0,
-                              64 * np.ones(gamma_corrected.shape),
-                              gamma_corrected)) == [64]).all()
+                               64 * np.ones(gamma_corrected.shape),
+                               gamma_corrected)) == [64]).all()
     # plant is 0, 64, 0
     # fill the background with 1s and check unique values
     assert np.unique(np.where(np.expand_dims(mask, -1) == 0,
