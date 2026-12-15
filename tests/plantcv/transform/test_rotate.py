@@ -9,6 +9,9 @@ def test_rotate(synthetic_rgb):
     imgavg = np.average(img)
     rotateavg = np.average(rotated)
     assert rotateavg != imgavg
+    assert img.shape == rotated.shape
+    assert (rotated[49, 59] == (0, 128, 0)).all()
+    assert (rotated[0, 0] == (0, 0, 0)).all()
 
 
 def test_rotate_gray(synthetic_gray):
@@ -18,3 +21,7 @@ def test_rotate_gray(synthetic_gray):
     imgavg = np.average(img)
     rotateavg = np.average(rotated)
     assert rotateavg != imgavg
+    assert np.max(rotated) == 200
+    rotated2 = rotate(img=img, rotation_deg=180, crop=True)
+    rotated3 = np.rot90(img, 2)
+    assert (rotated2 == rotated3).all()
