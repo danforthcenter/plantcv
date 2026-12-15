@@ -44,7 +44,6 @@ def test_resize_pad_crop_color(synthetic_gray):
     resized_im = resize(img=color_img, size=size, interpolation=None)
     assert resized_im.shape == (size[1], size[0], 3)
     assert (resized_im[20:120] == color_img[:, 10:110]).all()
-    
 
 
 def test_resize_factor(synthetic_gray):
