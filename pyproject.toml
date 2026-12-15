@@ -1,15 +1,16 @@
 [build-system]
-requires = ["setuptools >= 64.0", "setuptools_scm>=8"]
+requires = ["setuptools >= 77.0.0", "setuptools_scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["plantcv"]
+include = ["plantcv*"]
 
 [project]
 name = "plantcv"
 description = "PlantCV: Plant phenotyping with computer vision"
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "MPL-2.0"
+license-files = ["LICENSE"]
 dynamic = ["version"]
 dependencies = [
     "matplotlib >= 1.5",
@@ -43,7 +44,6 @@ authors = [
 keywords = ["plantcv", "plant phenotyping", "image analysis", "computer vision"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
     "Development Status :: 5 - Production/Stable",
