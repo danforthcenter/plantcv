@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.ndimage import correlate
-from plantcv.plantcv import scharr_filter, Objects
+from plantcv.plantcv import scharr_filter
 
 
 SCHARR_X = np.array([[-3, 0, 3], [-10, 0, 10], [-3, 0, 3]])

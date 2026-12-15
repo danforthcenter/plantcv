@@ -1,5 +1,5 @@
 import numpy as np
-from plantcv.plantcv import stdev_filter, Objects
+from plantcv.plantcv import stdev_filter
 
 
 def test_stdev_filter(synthetic_gray):
