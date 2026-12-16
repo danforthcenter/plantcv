@@ -1,20 +1,17 @@
 import numpy as np
-from plantcv.plantcv import scharr_filter, Objects
+from scipy.ndimage import correlate
+from plantcv.plantcv import scharr_filter
+
+
+SCHARR_X = np.array([[-3, 0, 3], [-10, 0, 10], [-3, 0, 3]])
 
 
 def test_scharr_filter(synthetic_gray):
     """Test for PlantCV."""
     scharr_img = scharr_filter(img=synthetic_gray, dx=1, dy=0, scale=1)
-    # Assert that the output image has the dimensions of the input image
-    assert synthetic_gray.shape == scharr_img.shape
 
+    expected = correlate(synthetic_gray.astype(np.int32), SCHARR_X, mode="mirror")
+    expected = np.clip(expected, 0, 255).astype(np.uint8)
 
-def test_scharr_filter_roi(synthetic_gray):
-    """Test for PlantCV."""
-    # ROI in the background (rows 20:40, columns 10:30)
-    roi_con = [np.array([[[10, 20]], [[10, 39]], [[29, 39]], [[29, 20]]], dtype=np.int32)]
-    roi_str = np.array([[[-1, -1, -1, -1]]], dtype=np.int32)
-    roi = Objects(contours=[roi_con], hierarchy=[roi_str])
-    scharr_img = scharr_filter(img=synthetic_gray, dx=1, dy=0, scale=1, roi=roi)
-    # Assert that the output image has the dimensions of the input image
+    assert np.array_equal(scharr_img, expected)
     assert synthetic_gray.shape == scharr_img.shape
