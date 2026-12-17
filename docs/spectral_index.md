@@ -1,14 +1,33 @@
 ## Spectral Index
 
-The `plantcv.spectral_index` subpackage contains functions that calculate indices from multi-channel image data, 
+The `plantcv.spectral_index` function calculates indices from multi-channel image data, 
 typically from a hyperspectral datacube, which is a [`Spectral_data` class](Spectral_data.md) instance created while 
 reading in with the [pcv.readimage](read_image.md) function with `mode='envi'` or `mode='arcgis'`. RGB images are valid input for certain 
 indices. There is also a parameter to allow some flexibility if the required wavelengths are not available for a specific index.
 
+**plantcv.spectral_index**(*img, index, distance=20*)
+
+**returns** calculated index array (instance of `Spectral_data` or `MS_data` class).
+
+- **Parameters:**
+    - img      - Hyperspectral, Multispectral, or RGB image. RGB image is only appropriate input for "egi", "gli", and "sci" modes.
+	- index    - string representing a known index or a symbolic formula. Known indices are listed below, with details further down this page. A symbolic formula should reference wavelengths as "Rnnn" where "nnn" is the 3+ digit wavelength number. These formulas can contain any mathematical operations parseable by the [`sympy` package](https://www.sympy.org/en/index.html). 
+	- distance - Max distance between a target wavelength and a wavelength to use. Defaults to 20.
+
 !!! note
+	Known index list: "ndvi", "gdvi", "gndvi", "savi", "pri", "ari", "ci_rededge", "cri550",
+            "cri700", "egi", "evi", "gli", "sci", "bgr", "bgi", "mari", "mcari", "mtci",
+            "ndre", "npci", "psnd_chla", "psnd_chlb", "psnd_car", "psri",
+            "pssr_chla", "pssr_chlb", "pssr_car", "rgri", "rvsi", "sipi", "sr",
+            "vari", "vi_green", "wi", and "ndci".
+	Details on the known indices are included below.
     We are adding potential indices as needed by PlantCV community members, however the functions added to PlantCV are 
     shaped in large part by the end users so please post feature requests (including a specific index), questions, 
     and comments on the [GitHub issues page](https://github.com/danforthcenter/plantcv/issues).
+
+
+
+
 
 ### ARI
 
@@ -21,13 +40,7 @@ ARI = (1 / R550) - (1 / R700)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.ari**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="ari", distance=20*)
 
 ### BGI
 
@@ -39,13 +52,7 @@ BGI = (G - B) / (G + B)
 
 Index range: -1, 1
 
-**plantcv.spectral_index.bgi**(*img, distance=40*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - img         - Color image or hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-	- distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*img, index="bgi", distance=40*)
 
 
 ### BGR
@@ -58,14 +65,7 @@ BGR = B / G
 
 Index range: 0, ∞
 
-**plantcv.spectral_index.bgr**(*img, distance=40*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - img         - Color image or hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-	- distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
-
+**plantcv.spectral_index**(*img, index="bgr", distance=40*)
 
 ### CI_REDEDGE
 
@@ -77,13 +77,8 @@ CI_REDEDGE = (R800 / R700) - 1
 
 Index range: -1.0, ∞
 
-**plantcv.spectral_index.ci_rededge**(*hsi, distance=20*)
+**plantcv.spectral_index**(*hsi, index="ci_rededge", distance=20*)
 
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
 
 ### CRI550
 
@@ -95,13 +90,7 @@ CRI550 = (1 / R510) - (1 / R550)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.cri550**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="cri550", distance=20*)
 
 ### CRI700
 
@@ -113,13 +102,7 @@ CRI700 = (1 / R510) - (1 / R700)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.cri700**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="cri700", distance=20*)
 
 ### EGI
 
@@ -141,13 +124,7 @@ EGI = 2g - r - b
 
 Index range: -1, 2
 
-**plantcv.spectral_index.egi**(*img, distance=40*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - img     - Color image or hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`).
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index when using a hyperspectral images as input.
+**plantcv.spectral_index**(*img, index="egi", distance=40*)
   
 ### EVI
 
@@ -165,13 +142,7 @@ EVI = (2.5 * (R800 - R670)) / (1 + R800 + (6 * R670) - (7.5 * R480))
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.evi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="evi", distance=20*)
 
 ### GLI
 
@@ -188,13 +159,7 @@ GLI = (2 * R530 - R670 - R480) / (2 * R530 + R670 + R480)
 
 Index range: -1, 1
 
-**plantcv.spectral_index.gli**(*img, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - img         - Color image or hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index when using a hyperspectral images as input.
+**plantcv.spectral_index**(*img, index="gli", distance=20*)
 
 ### GDVI
 
@@ -212,13 +177,7 @@ GDVI = (R800 - R550)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.gdvi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="gdvi", distance=20*)
 
 ### GNDVI
 
@@ -236,13 +195,7 @@ GNDVI = (R800 - R550) / (R800 + R550)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.gndvi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="gndvi", distance=20*)
 
 ### MARI
 
@@ -254,13 +207,7 @@ MARI = ((1 / R550) - (1 / R700)) * R800
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.mari**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="mari", distance=20*)
 
 ### MCARI
 
@@ -272,13 +219,7 @@ MCARI = ((R700 - R670) - 0.2 * (R700 - R550)) * (R700 / R670)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.mcari**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="mcari", distance=20*)
 
 ### MTCI
 
@@ -290,13 +231,7 @@ MTCI = (R753.75 - R708.75) / (R708.75 - R681.25)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.mtci**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="mtci", distance=20*)
 
 ### NDCI
 
@@ -309,14 +244,7 @@ NDCI = (R708 - R665) / (R708 + R665)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.ndci**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
-
+**plantcv.spectral_index**(*hsi, index="ndci", distance=20*)
 
 ### NDRE
 
@@ -328,13 +256,7 @@ NDRE = (R790 - R720) / (R790 + R720)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.ndre**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="ndre", distance=20*)
 
 ### NDVI
 
@@ -352,14 +274,7 @@ NDVI = (R800 - R670) / (R800 + R670)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.ndvi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
-
+**plantcv.spectral_index**(*hsi, index="ndvi", distance=20*)
 
 ### NPCI
 
@@ -371,13 +286,7 @@ NPCI = (R680 - R430) / (R680 + R430)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.npci**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="npci", distance=20*)
 
 ### PRI
 
@@ -389,13 +298,7 @@ PRI = (R531 - R570) / (R531 + R570)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.pri**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="pri", distance=20*)
 
 ### PSND-Chlorophyll a
 
@@ -408,13 +311,7 @@ PSND_CHLA = (R800 - R680) / (R800 + R680)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.psnd_chla**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="psnd_chla", distance=20*)
 
 ### PSND-Chlorophyll b
 
@@ -427,13 +324,7 @@ PSND_CHLB = (R800 - R635) / (R800 + R635)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.psnd_chlb**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="psnd_chlb", distance=20*)
 
 ### PSND-Caroteniods
 
@@ -446,13 +337,7 @@ PSND_CAR = (R800 - R470) / (R800 + R470)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.psnd_car**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="psnd_car", distance=20*)
 
 ### PSRI
 
@@ -464,13 +349,7 @@ PSRI = (R678 - R500) / R750
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.psri**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="psri", distance=20*)
 
 ### PSSR-Chlorophyll a
 
@@ -483,13 +362,7 @@ PSSR_CHLA = R800 / R680
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.pssr_chla**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="pssr_chla", distance=20*)
 
 ### PSSR-Chlorophyll b
 
@@ -502,13 +375,7 @@ PSSR_CHLB = R800 / R635
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.pssr_chlb**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="pssr_chlb", distance=20*)
 
 ### PSSR-Caroteniods
 
@@ -521,13 +388,7 @@ PSSR_CAR = R800 / R470
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.pssr_car**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="pssr_car", distance=20*)
 
 ### RGRI
 
@@ -545,13 +406,7 @@ RGRI = R670 / R560
 
 Index range: 0.0, ∞
 
-**plantcv.spectral_index.rgri**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="rgri", distance=20*)
 
 ### RVSI
 
@@ -563,13 +418,7 @@ RVSI = ((R714 + R752) / 2) - R733
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.rvsi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="rvsi", distance=20*)
 
 ### SAVI
 
@@ -587,14 +436,7 @@ SAVI = (1.5 * (R800 - R680)) / (R800 + R680 + 0.5)
 
 Index range: -1.2, 1.2
 
-**plantcv.spectral_index.savi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
-
+**plantcv.spectral_index**(*hsi, index="savi", distance=20*)
 
 ### SCI
 
@@ -606,14 +448,7 @@ SCI = (R - G) / (R + G)
 
 Index range: -1, 1
 
-**plantcv.spectral_index.sci**(*img, distance=40*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - img         - Color image or hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`) 
-	- distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
-
+**plantcv.spectral_index**(*img, index="sci", distance=40*)
 
 ### SIPI
 
@@ -631,13 +466,7 @@ SIPI = (R800 - R680) / (R800 - R480)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.sipi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="sipi", distance=20*)
 
 ### SR
 
@@ -655,13 +484,7 @@ SR = R800 / R670
 
 Index range: 0.0, ∞
 
-**plantcv.spectral_index.sr**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="sr", distance=20*)
 
 ### VARI
 
@@ -679,13 +502,7 @@ VARI = (R550 - R670) / (R550 + R670 - R480)
 
 Index range: -∞, ∞
 
-**plantcv.spectral_index.vari**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="vari", distance=20*)
 
 ### VI_GREEN
 
@@ -703,13 +520,7 @@ VIgreen = (R550 - R670) / (R550 + R670)
 
 Index range: -1.0, 1.0
 
-**plantcv.spectral_index.vi_green**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="vi_green", distance=20*)
 
 ### WI
 
@@ -721,13 +532,7 @@ WI = R900 / R970
 
 Index range: 0.0, ∞
 
-**plantcv.spectral_index.wi**(*hsi, distance=20*)
-
-**returns** calculated index array (instance of the `Spectral_data` class)
-
-- **Parameters:**
-    - hsi         - Hyperspectral image object, an instance of the `Spectral_data` class in plantcv (read in using [pcv.readimage](read_image.md) with `mode='envi'`)
-    - distance    - Amount of flexibility (in nanometers) regarding the bands used to calculate an index.
+**plantcv.spectral_index**(*hsi, index="wi", distance=20*)
 
 ### Examples
 
@@ -740,95 +545,7 @@ from plantcv import plantcv as pcv
 pcv.params.debug = "plot"
 
 # Extract NDVI index from the datacube 
-ndvi_array = pcv.spectral_index.ndvi(hsi=spectral_data, distance=20)
-
-# Extract GDVI index from the datacube
-gdvi_array = pcv.spectral_index.gdvi(hsi=spectral_data, distance=20)
-
-# Extract GNDVI index from the datacube
-gndvi_array = pcv.spectral_index.gndvi(hsi=spectral_data, distance=20)
-
-# Extract SAVI index from the datacube
-savi_array = pcv.spectral_index.savi(hsi=spectral_data, distance=20)
-
-# Extract ARI index from the datacube
-ari_array = pcv.spectral_index.ari(hsi=spectral_data, distance=20)
-
-# Extract CI_REDEDGE index from the datacube 
-ci_rededge_array = pcv.spectral_index.ci_rededge(hsi=spectral_data, distance=20)
-
-# Extract CRI550 index from the datacube 
-cri550_array = pcv.spectral_index.cri550(hsi=spectral_data, distance=20)
-
-# Extract CRI700 index from the datacube 
-cri700_array = pcv.spectral_index.cri700(hsi=spectral_data, distance=20)
-
-# Extract EGI index from the datacube 
-egi_array = pcv.spectral_index.egi(img=spectral_data, distance=40)
-
-# Extract EVI index from the datacube 
-evi_array = pcv.spectral_index.evi(hsi=spectral_data, distance=20)
-
-# Extract GLI index from the datacube 
-gli_array = pcv.spectral_index.gli(img=spectral_data, distance=20)
-
-# Extract MARI index from the datacube 
-mari_array = pcv.spectral_index.mari(hsi=spectral_data, distance=20)
-
-# Extract MCARI index from the datacube 
-mcari_array = pcv.spectral_index.mcari(hsi=spectral_data, distance=20)
-
-# Extract MTCI index from the datacube 
-mtci_array = pcv.spectral_index.mtci(hsi=spectral_data, distance=20)
-
-# Extract NDRE index from the datacube 
-ndre_array = pcv.spectral_index.ndre(hsi=spectral_data, distance=20)
-
-# Extract NPCI index from the datacube 
-npci_array = pcv.spectral_index.npci(hsi=spectral_data, distance=20)
-
-# Extract PSND_CHLA index from the datacube 
-psnd_chla_array = pcv.spectral_index.psnd_chla(hsi=spectral_data, distance=20)
-
-# Extract PSND_CHLB index from the datacube 
-psnd_chlb_array = pcv.spectral_index.psnd_chlb(hsi=spectral_data, distance=20)
-
-# Extract PSND_CAR index from the datacube 
-psnd_car_array = pcv.spectral_index.psnd_car(hsi=spectral_data, distance=20)
-
-# Extract PSRI index from the datacube 
-psri_array = pcv.spectral_index.psri(hsi=spectral_data, distance=20)
-
-# Extract PSSR_CHLA index from the datacube 
-pssr_chla_array = pcv.spectral_index.pssr_chla(hsi=spectral_data, distance=20)
-
-# Extract PSSR_CHLB index from the datacube 
-pssr_chlb_array = pcv.spectral_index.pssr_chlb(hsi=spectral_data, distance=20)
-
-# Extract PSSR_CAR index from the datacube 
-pssr_car_array = pcv.spectral_index.pssr_car(hsi=spectral_data, distance=20)
-
-# Extract RGRI index from the datacube 
-rgri_array = pcv.spectral_index.rgri(hsi=spectral_data, distance=20)
-
-# Extract RVSI index from the datacube 
-rvsi_array = pcv.spectral_index.rvsi(hsi=spectral_data, distance=20)
-
-# Extract SIPI index from the datacube 
-sipi_array = pcv.spectral_index.sipi(hsi=spectral_data, distance=20)
-
-# Extract SR index from the datacube 
-sr_array = pcv.spectral_index.sr(hsi=spectral_data, distance=20)
-
-# Extract VARI index from the datacube 
-vari_array = pcv.spectral_index.vari(hsi=spectral_data, distance=20)
-
-# Extract VI_GREEN index from the datacube 
-vi_green_array = pcv.spectral_index.vi_green(hsi=spectral_data, distance=20)
-
-# Extract WI index from the datacube 
-wi_array = pcv.spectral_index.wi(hsi=spectral_data, distance=20)
-
+array = pcv.spectral_index(hsi=spectral_data, index="ndvi", distance=20)
 ```
 
 **NDVI array image**

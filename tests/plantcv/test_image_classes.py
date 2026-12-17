@@ -346,6 +346,13 @@ def test_spectral_get_wavelength():
     assert np.array_equal(band, np.asarray(cube)[:, :, 3])
 
 
+def test_spectral_get_wavelength_distance_error():
+    """Test that get_wavelength errors distance that is too small."""
+    cube = make_image("spectral")
+    with pytest.raises(RuntimeError):
+        _ = cube.get_wavelength(640, distance=5)
+
+
 def test_spectral_thumbnail_color():
     """Test that a 3-band thumbnail stacks the bands in BGR order."""
     data = np.stack([np.full((2, 2), v, dtype=np.uint8) for v in (10, 20, 30, 40, 50)], axis=-1)
