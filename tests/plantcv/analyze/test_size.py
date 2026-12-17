@@ -91,12 +91,14 @@ def test_size_solidity_range():
     """Test for PlantCV."""
     # Clear previous outputs
     outputs.clear()
-    # Create a labeled mask with three small objects
+    # Create a labeled mask with a small circle (1) and a small star (2)
     mask = np.zeros((100, 100), dtype=np.uint8)
-    for i, center in enumerate([(20, 20), (50, 50), (80, 80)], start=1):
-        cv2.circle(mask, center, 2, i, thickness=-1)
+    cv2.circle(mask, (20, 20), 2, 1, thickness=-1)
+    star = np.array([[50, 44], [51, 48], [56, 48], [52, 51], [54, 55],
+                     [50, 52], [46, 55], [48, 51], [44, 48], [49, 48]], dtype=np.int32)
+    cv2.fillPoly(mask, [star], 2)
     # Create a test image
     img = np.zeros((100, 100, 3), dtype=np.uint8)
-    _ = analyze_size(img=img, labeled_mask=mask, n_labels=3)
+    _ = analyze_size(img=img, labeled_mask=mask, n_labels=2)
     for obs in outputs.observations.values():
         assert 0 < obs["solidity"]["value"] <= 1.0
