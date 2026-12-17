@@ -26,6 +26,7 @@ nav:
 - 'Standard Workflow Tools':
   - 'Inputs and Outputs':
     - 'Global parameters': params.md
+    - 'Image Classes': image_classes.md
     - 'Read Image': read_image.md
     - 'Read Raw Image (bayer)': read_bayer.md
     - 'Read Multispectral images': multispec_read_ms.md
@@ -204,6 +205,7 @@ nav:
     - 'Calibrate HSI': calibrate.md
     - 'Crop HSI': crop.md
     - 'Spectral Index': spectral_index.md
+    - 'Available Spectral Indices': available_spectral_indices.md
     - 'Extract wavelength': extract_wavelength.md
     - 'Rotate HSI': hyperspectral_rot90.md
     - 'Hyperspectral Histogram': visualize_hyper_histogram.md

@@ -72,7 +72,7 @@ def _analyze_index(img, mask, bins=100, min_bin=0, max_bin=1, label=None):
     if len(np.shape(mask)) > 2 or len(np.unique(mask)) > 2:
         fatal_error("Mask should be a binary image of 0 and nonzero values.")
 
-    if len(np.shape(img.array_data)) > 2:
+    if len(np.shape(img.array_data)) > 2:  # NOTE pcv.spectral_index now returns a Gray, eventually check that class
         fatal_error("index_array data should be a grayscale image.")
 
     # Mask data and collect statistics about pixels within the masked image
