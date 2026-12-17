@@ -85,3 +85,18 @@ def test_size_small_contour(test_data):
     mask = cv2.drawContours(mask, obj_contour, -1, (255), thickness=-1)
     _ = analyze_size(img=img, labeled_mask=mask, n_labels=1)
     assert "defaults" not in outputs.observations
+
+
+def test_size_solidity_range():
+    """Test for PlantCV."""
+    # Clear previous outputs
+    outputs.clear()
+    # Create a labeled mask with three small objects
+    mask = np.zeros((100, 100), dtype=np.uint8)
+    for i, center in enumerate([(20, 20), (50, 50), (80, 80)], start=1):
+        cv2.circle(mask, center, 2, i, thickness=-1)
+    # Create a test image
+    img = np.zeros((100, 100, 3), dtype=np.uint8)
+    _ = analyze_size(img=img, labeled_mask=mask, n_labels=3)
+    for obs in outputs.observations.values():
+        assert 0 < obs["solidity"]["value"] <= 1.0
