@@ -12,8 +12,8 @@ Size and shape analysis outputs numeric properties for individual plants, seeds,
     - n_labels - Total number expected individual objects (default = 1).
     - label - Optional label parameter, modifies the variable name of observations recorded. Can be a prefix or list (default = pcv.params.sample_label).
 - **Context:**
-    - Used to output size and shape characteristics of individual objects (labeled regions). 
-    - About the analysis image: We draw some of the measured shape characteristics on the input `img`. The height, width,
+    - Used to output size and shape characteristics of individual objects (labeled regions).
+    - About the analysis image: We draw some of the measured shape characteristics on the input `img`. The height (y axis), width (x axis),
     longest path, convex hull, and centroid are drawn in magenta. The edges of the object is drawn in blue. When `pcv.params.verbose = True` then the `label` for a given object will also get drawn. Line thickness,
     text size, and text thickness are customizable attributes of [`pcv.params`](params.md). 
 - **Example use:**
@@ -23,7 +23,7 @@ Size and shape analysis outputs numeric properties for individual plants, seeds,
 'ellipse_angle', 'ellipse_eccentricity', 'total_edge_length') automatically gets stored to the [`Outputs` class](outputs.md) when this function is
 run. These data can be accessed during a workflow (example below). Length and area type measurements can be scaled to real world units (e.g. mm and mm<sup>2</sup> using the `unit`, `px_height`, and `px_width` [parameters](params.md). For more detail about data output see
 [Summary of Output Observations](output_measurements.md#summary-of-output-observations)
-    
+
 **Original image**
 
 ![Screenshot](img/documentation_images/analyze_size/original_image.jpg)
