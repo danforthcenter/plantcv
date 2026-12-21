@@ -1,9 +1,9 @@
 import pytest
 import numpy as np
 from plantcv.plantcv._globals import params
+from plantcv.plantcv.classes import Spectral
 from plantcv.plantcv.spectral_index import spectral_index, _AVAILABLE_DEFAULT_INDICES_
 from tests import synthetic
-from plantcv.plantcv.classes import Spectral
 
 R = synthetic.reflectance
 
