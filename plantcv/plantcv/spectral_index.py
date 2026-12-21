@@ -6,7 +6,7 @@ from sympy.parsing.sympy_parser import parse_expr
 from plantcv.plantcv._debug import _debug
 from plantcv.plantcv._globals import params
 from plantcv.plantcv.fatal_error import fatal_error
-from plantcv.plantcv.classes import Spectral, Spectral_data, MS_data
+from plantcv.plantcv.classes import SpectralIndex, Spectral, Spectral_data, MS_data
 
 
 _AVAILABLE_DEFAULT_INDICES_ = {
@@ -51,7 +51,9 @@ _AVAILABLE_DEFAULT_INDICES_ = {
 def spectral_index(img, index, distance=20):
     """do not edit this docstring"""
     # Make a Spectral object
-    if isinstance(img, (Spectral_data, MS_data)):
+    if isinstance(img, Spectral):
+        sp = img
+    elif isinstance(img, (Spectral_data, MS_data)):
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
     elif isinstance(img, np.ndarray):  # NOTE will break if we implement Spectral class fully
         sp = Spectral(img, wavelengths=[460, 530, 700])  # rough BGR wavelength
@@ -81,10 +83,13 @@ def spectral_index(img, index, distance=20):
     values = {k: sp.get_wavelength(int(k.strip("R")),
                                    distance=distance).view(np.ndarray).astype(float) for k in terms}
     new_array = lambdify(list(values), parse_expr(formula, evaluate=False), "numpy")(*values.values())
-    # repackage to a Spectral_data object
-    new_hsi = _package_index(img, new_array, method=index)
+    # repackage to a SpectralIndex object
+    gray = SpectralIndex(new_array, uri=None, channel=index)
 
-    return new_hsi
+    if params.debug:
+        _debug(visual=gray.thumbnail(), filename=os.path.join(params.debug_outdir, f"{params.device}_{index}_index.png"))
+
+    return gray
 
 
 spectral_index.__doc__ = f"""
@@ -105,51 +110,6 @@ spectral_index.__doc__ = f"""
 
     Returns
     -------
-    new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
-        Index image as a Spectral_data or MS_data object
+    new_hsi : plantcv.plantcv.classes.SpectralIndex
+        Index image as a SpectralIndex object
     """
-
-
-def _package_index(hsi, raw_index, method):
-    """Private function to package raw index array
-    Parameters:
-    -----------
-    hsi       = plantcv.plantcv.Spectral_data or plantcv.plantcv.MS_data,
-        hyperspectral or multispectral data
-    raw_index = numpy.ndarray,
-        raw index array
-    method    = str,
-        index method (e.g. NDVI)
-
-    Returns:
-    --------
-    index        = plantcv.plantcv.Spectral_data or plantcv.plantcv.MS_data,
-        index image as a Spectral_data or MS_data object.
-    """
-    # Find array min and max values
-    obs_max_pixel = float(np.nanmax(raw_index))
-    obs_min_pixel = float(np.nanmin(raw_index))
-    if isinstance(hsi, (Spectral_data, np.ndarray)):
-        index = Spectral_data(array_data=raw_index, max_wavelength=0,
-                              min_wavelength=0, max_value=obs_max_pixel,
-                              min_value=obs_min_pixel, d_type=np.uint8,
-                              wavelength_dict={}, samples=hsi.samples,
-                              lines=hsi.lines, interleave=hsi.interleave,
-                              wavelength_units=hsi.wavelength_units,
-                              array_type="index_" + method.lower(),
-                              filename=hsi.filename, default_bands=None,
-                              metadata=hsi.metadata)
-    elif isinstance(hsi, MS_data):
-        index = MS_data(
-            array_data=raw_index,
-            wavelength_dict={},
-            max_wavelength=0, min_wavelength=0,
-            filename=hsi.filename,
-            metadata=hsi.metadata
-        )
-
-    if params.debug:
-        _debug(visual=index.pseudo_rgb(),
-               filename=os.path.join(params.debug_outdir, f"{params.device}_{method}_index.png"))
-
-    return index

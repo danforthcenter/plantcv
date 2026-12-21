@@ -141,7 +141,7 @@ The `plantcv.morphology` submodule has been removed with the functionality moved
 
 ##### plantcv.spectral_index
 
-- submodule was removed and became a function `plantcv.spectral_index` with an "index" argument that takes the place of functions previously in that namespace.
+- submodule was removed and became a function `plantcv.spectral_index` with an "index" argument that takes the place of functions previously in that namespace. The new function also returns a `SpectralIndex` class image instead of a `Spectral_data` or `MS_data` object.
 - the "sipi" index now uses the published formula `(R800 - R445) / (R800 - R680)` (Penuelas et al. 1995). Previously it was calculated as `(R800 - R670) / (R800 - R480)`, so SIPI values will differ from v4.
 
 #### plantcv.utils
@@ -1427,7 +1427,7 @@ Below is an overview of all updates to function signatures through the developme
 #### plantcv.spectral_index
 
 * pre v5.0: NA, was a submodule
-* post v5.0: array = **plantcv.spectral_index**(*img, index, distance=20*)
+* post v5.0: spectralindex_object = **plantcv.spectral_index**(*img, index, distance=20*)
 
 #### plantcv.spectral_index.ari
 
