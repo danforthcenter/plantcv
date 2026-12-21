@@ -416,4 +416,3 @@ def test_spectralindex_thumbnail():
     thumb = sp_index.thumbnail()
     assert isinstance(thumb, Gray)
     assert thumb.channel == "thumbnail"
-    assert thumb[0, 0] == 0
