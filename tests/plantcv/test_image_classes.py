@@ -408,3 +408,12 @@ def test_spectral_default_wavelengths_setter():
     assert cube.default_wavelengths == [500, 600, 700]
     cube.default_wavelengths = None
     assert cube.default_wavelengths == [480, 540, 710]
+
+
+def test_spectralindex_thumbnail():
+    """Test that the spectral index thumbnail returns a Gray image."""
+    sp_index = SpectralIndex(input_array=np.zeros((2, 2), dtype=np.uint8), channel="test")
+    thumb = sp_index.thumbnail()
+    assert isinstance(thumb, Gray)
+    assert thumb.channel == "thumbnail"
+    assert thumb[0, 0] == 0
