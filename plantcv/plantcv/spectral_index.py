@@ -39,7 +39,7 @@ _AVAILABLE_DEFAULT_INDICES_ = {
  "pssr_car": "R800 / R470",
  "rgri": "R670 / R560",
  "rvsi": "((R714 + R752) / 2) - R733",
- "sipi": "(R800 - R670) / (R800 - R480)",
+ "sipi": "(R800 - R445) / (R800 - R680)",
  "sr": "R800 / R670",
  "vari": "(R550 - R670) / (R550 + R670 - R480)",
  "vi_green": "(R550 - R670) / (R550 + R670)",
@@ -51,7 +51,9 @@ _AVAILABLE_DEFAULT_INDICES_ = {
 def spectral_index(img, index, distance=20):
     """do not edit this docstring"""
     # Make a Spectral object
-    if isinstance(img, (Spectral_data, MS_data, Spectral)):
+    if isinstance(img, Spectral):
+        sp = img
+    elif isinstance(img, (Spectral_data, MS_data)):
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
     elif isinstance(img, np.ndarray):  # NOTE will break if we implement Spectral class fully
         sp = Spectral(img, wavelengths=[460, 530, 700])  # rough BGR wavelength
@@ -102,11 +104,14 @@ spectral_index.__doc__ = f"""
             could be calculated by passing "(R800 - R670) / (R800 + R670)".
             The "R" prefix is necessary.
             Currently RGB images are not supported with custom formulae.
+    distance : int,
+        Maximum acceptable distance between an observed wavelength
+        and the wavelength desired by a formula. Defaults to 20.
 
     Returns
     -------
-    new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
-        Index image as a Spectral_data or MS_data object
+    new_hsi : plantcv.plantcv.classes.SpectralIndex
+        Index image as a SpectralIndex object
     """
 
 

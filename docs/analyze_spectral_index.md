@@ -8,7 +8,7 @@ This function calculates the spectral index statistics and writes the values as 
 **returns** None
 
 - **Parameters:**
-    - index_img     - instance of the `Spectral_data` class (created by running [pcv.spectral_index](spectral_index.md))
+    - index_img     - instance of the [`SpectralIndex` class](image_classes.md) (created by running [pcv.spectral_index](spectral_index.md))
     - labeled_mask  - Labeled mask of objects (32-bit).
     - n_labels      - Total number expected individual objects (default = 1).
     - bins          - Optional, number of bins to divide the index values into (default bins=100) 

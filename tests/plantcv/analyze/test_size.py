@@ -98,10 +98,11 @@ def test_size_small_contour(synthetic_rgb):
     outputs.clear()
     img = synthetic_rgb
     mask = np.zeros(img.shape[:2], dtype=np.uint8)
-    obj_contour = [np.array([[[0, 0]], [[0, 50]], [[50, 50]], [[50, 0]]], dtype=np.int32)]
+    obj_contour = [np.array([[[0, 0]], [[0, 1]], [[1, 1]], [[1, 0]]], dtype=np.int32)]
     mask = cv2.drawContours(mask, obj_contour, -1, (255), thickness=-1)
     _ = analyze_size(img=img, labeled_mask=mask, n_labels=1)
-    assert "defaults" not in outputs.observations
+    assert outputs.observations["default_1"]["convex_hull_vertices"]["value"] == 0
+    assert outputs.observations["default_1"]["object_in_frame"]["value"] == 0
 
 
 def test_size_empty_mask(synthetic_rgb):
@@ -109,3 +110,20 @@ def test_size_empty_mask(synthetic_rgb):
     mask = np.zeros(np.shape(synthetic_rgb)[0:2], dtype=np.uint8)
     _ = analyze_size(synthetic_rgb, mask)
     assert outputs.observations['default_1']['area']['value'] == 0
+
+
+def test_size_solidity_range():
+    """Test for PlantCV."""
+    # Clear previous outputs
+    outputs.clear()
+    # Create a labeled mask with a small circle (1) and a small star (2)
+    mask = np.zeros((100, 100), dtype=np.uint8)
+    cv2.circle(mask, (20, 20), 2, 1, thickness=-1)
+    star = np.array([[50, 44], [51, 48], [56, 48], [52, 51], [54, 55],
+                     [50, 52], [46, 55], [48, 51], [44, 48], [49, 48]], dtype=np.int32)
+    cv2.fillPoly(mask, [star], 2)
+    # Create a test image
+    img = np.zeros((100, 100, 3), dtype=np.uint8)
+    _ = analyze_size(img=img, labeled_mask=mask, n_labels=2)
+    for obs in outputs.observations.values():
+        assert 0 < obs["solidity"]["value"] <= 1.0

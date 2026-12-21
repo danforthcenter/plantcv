@@ -1,6 +1,7 @@
 import pytest
 import numpy as np
 from plantcv.plantcv._globals import params
+from plantcv.plantcv.classes import Spectral
 from plantcv.plantcv.spectral_index import spectral_index, _AVAILABLE_DEFAULT_INDICES_
 from tests import synthetic
 
@@ -40,7 +41,7 @@ HSI_INDICES = [
     ("pssr_car", 20, lambda: R(800) / R(470)),
     ("rgri", 20, lambda: R(670) / R(560)),
     ("rvsi", 20, lambda: ((R(714) + R(752)) / 2) - R(733)),
-    ("sipi", 20, lambda: (R(800) - R(670)) / (R(800) - R(480))),
+    ("sipi", 20, lambda: (R(800) - R(445)) / (R(800) - R(680))),
     ("sr", 20, lambda: R(800) / R(670)),
     ("vari", 20, lambda: (R(550) - R(670)) / (R(550) + R(670) - R(480))),
     ("vi_green", 20, lambda: (R(550) - R(670)) / (R(550) + R(670))),
@@ -98,13 +99,14 @@ def test_hsi_formula_index():
                        np.ones(index_array.shape, dtype=np.uint8),
                        equal_nan=True)
 
+
 def test_hsi_bad_formula():
     """Test for PlantCV."""
     # An index has no wavelengths, so no index can be computed from it
     with pytest.raises(RuntimeError):
         _ = spectral_index(synthetic.spectral_data(),
-                                 index="exec mycode ((R700 - R341) * R544) / ((R700 - R341) * R544)",
-                                 distance=60)
+                           index="exec mycode ((R700 - R341) * R544) / ((R700 - R341) * R544)",
+                           distance=60)
 
 
 def test_egi_rgb(synthetic_rgb):
@@ -171,3 +173,11 @@ def test_bgi_ms():
     test_array = synthetic.ms_data([460, 530])
     index_array = spectral_index(test_array, index="bgi")
     assert np.shape(index_array) == (10, 10)
+
+
+def test_spectral_class():
+    """Test for PlantCV."""
+    test_array = synthetic.ms_data([460, 530, 700])
+    sp = Spectral(test_array.array_data, wavelengths=[460, 530, 700])
+    sp_index = spectral_index(sp, index="egi")
+    assert np.shape(sp_index) == (10, 10)

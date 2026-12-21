@@ -834,7 +834,7 @@ class SpectralIndex(Gray):
     uri : str, optional
         Uniform resource identifier of the source file.
     channel : str or float, optional
-        Source of the channel, e.g. a color channel label or a wavelength.
+        Source of the channel, e.g. the spectral index name.
 
     Attributes
     ----------
@@ -861,12 +861,12 @@ class SpectralIndex(Gray):
             raise ValueError(f"SpectralIndex images must be 2-dimensional, got {self.ndim} dimensions.")
 
     def thumbnail(self):
-        """Create a pseudo color thumbnail for quick visualization.
+        """Create a grayscale thumbnail for quick visualization.
 
         Returns
         -------
-        Color
-            A Color image with channels ("B", "G", "R") built from the index image.
+        Gray
+            A grayscale image built from the index image.
         """
         index = self.view(np.ndarray)
         if np.nanmin(index) < 0:
