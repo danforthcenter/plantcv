@@ -40,7 +40,7 @@ HSI_INDICES = [
     ("pssr_car", 20, lambda: R(800) / R(470)),
     ("rgri", 20, lambda: R(670) / R(560)),
     ("rvsi", 20, lambda: ((R(714) + R(752)) / 2) - R(733)),
-    ("sipi", 20, lambda: (R(800) - R(670)) / (R(800) - R(480))),
+    ("sipi", 20, lambda: (R(800) - R(445)) / (R(800) - R(680))),
     ("sr", 20, lambda: R(800) / R(670)),
     ("vari", 20, lambda: (R(550) - R(670)) / (R(550) + R(670) - R(480))),
     ("vi_green", 20, lambda: (R(550) - R(670)) / (R(550) + R(670))),
@@ -98,13 +98,14 @@ def test_hsi_formula_index():
                        np.ones(index_array.shape, dtype=np.uint8),
                        equal_nan=True)
 
+
 def test_hsi_bad_formula():
     """Test for PlantCV."""
     # An index has no wavelengths, so no index can be computed from it
     with pytest.raises(RuntimeError):
         _ = spectral_index(synthetic.spectral_data(),
-                                 index="exec mycode ((R700 - R341) * R544) / ((R700 - R341) * R544)",
-                                 distance=60)
+                           index="exec mycode ((R700 - R341) * R544) / ((R700 - R341) * R544)",
+                           distance=60)
 
 
 def test_egi_rgb(synthetic_rgb):

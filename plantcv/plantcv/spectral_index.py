@@ -39,7 +39,7 @@ _AVAILABLE_DEFAULT_INDICES_ = {
  "pssr_car": "R800 / R470",
  "rgri": "R670 / R560",
  "rvsi": "((R714 + R752) / 2) - R733",
- "sipi": "(R800 - R670) / (R800 - R480)",
+ "sipi": "(R800 - R445) / (R800 - R680)",
  "sr": "R800 / R670",
  "vari": "(R550 - R670) / (R550 + R670 - R480)",
  "vi_green": "(R550 - R670) / (R550 + R670)",
@@ -102,6 +102,9 @@ spectral_index.__doc__ = f"""
             could be calculated by passing "(R800 - R670) / (R800 + R670)".
             The "R" prefix is necessary.
             Currently RGB images are not supported with custom formulae.
+    distance : int,
+        Maximum acceptable distance between an observed wavelength
+        and the wavelength desired by a formula. Defaults to 20.
 
     Returns
     -------

@@ -811,6 +811,16 @@
         "code",
         "bug"
       ]
+    },
+    {
+      "login": "mariameraz",
+      "name": "María Alejandra Meraz",
+      "avatar_url": "https://avatars.githubusercontent.com/u/72315459?v=4",
+      "profile": "https://github.com/mariameraz",
+      "contributions": [
+        "bug",
+        "code"
+      ]
     }
   ],
   "contributorsPerLine": 7,

@@ -10,7 +10,7 @@ indices. There is also a parameter to allow some flexibility if the required wav
 **returns** calculated index array (instance of [`SpectralIndex` class](image_classes.md)).
 
 - **Parameters:**
-    - img      - Hyperspectral, Multispectral, or RGB image. RGB image is only appropriate input for "egi", "gli", and "sci" modes.
+    - img      - Hyperspectral, Multispectral, or RGB image. RGB image is only appropriate input for "egi", "gli", "sci", "bgr", and "bgi" modes.
 	- index    - string representing a known index or a symbolic formula. Known indices are listed below, with details further down this page. A symbolic formula should reference wavelengths as "Rnnn" where "nnn" is the 3+ digit wavelength number. These formulas can contain any mathematical operations parseable by the [`sympy` package](https://www.sympy.org/en/index.html). 
 	- distance - Max distance between a target wavelength and a wavelength to use. Defaults to 20.
 
@@ -175,7 +175,7 @@ Here, we use ~R800 for NIR and ~R550 for GREEN:
 GDVI = (R800 - R550)
 ```
 
-Index range: -1.0, 1.0
+Index range: -∞, ∞
 
 **plantcv.spectral_index**(*hsi, index="gdvi", distance=20*)
 
@@ -360,7 +360,7 @@ Calculates the Pigment Specific Simple Ratio for Chlorophyll a using reflectance
 PSSR_CHLA = R800 / R680
 ```
 
-Index range: -1.0, 1.0
+Index range: 0.0, ∞
 
 **plantcv.spectral_index**(*hsi, index="pssr_chla", distance=20*)
 
@@ -373,7 +373,7 @@ Calculates the Pigment Specific Simple Ratio for Chlorophyll b using reflectance
 PSSR_CHLB = R800 / R635
 ```
 
-Index range: -1.0, 1.0
+Index range: 0.0, ∞
 
 **plantcv.spectral_index**(*hsi, index="pssr_chlb", distance=20*)
 
@@ -386,7 +386,7 @@ Calculates the Pigment Specific Simple Ratio for Caroteniods using reflectance v
 PSSR_CAR = R800 / R470
 ```
 
-Index range: -1.0, 1.0
+Index range: 0.0, ∞
 
 **plantcv.spectral_index**(*hsi, index="pssr_car", distance=20*)
 
@@ -455,13 +455,13 @@ Index range: -1, 1
 Calculates the Structure-Independent Pigment Index using reflectance values ([Penuelas et al., 1995b](#references)):
 
 ```
-SIPI = (NIR - RED) / (NIR - BLUE)
+SIPI = (NIR - BLUE) / (NIR - RED)
 ```
 
-Here, we use ~R800 for NIR, ~670 for RED and ~R480 for BLUE:
+Here, we use ~R800 for NIR, ~R445 for BLUE, and ~R680 for RED:
 
 ```
-SIPI = (R800 - R680) / (R800 - R480)
+SIPI = (R800 - R445) / (R800 - R680)
 ```
 
 Index range: -∞, ∞
@@ -605,11 +605,11 @@ Gamon JA, Surfus JS. 1999. Assessing leaf pigment content and activity with a re
 
 Gitelson AA, Kaufman YJ, & Merzlyak MN. (1996). Use of a green channel in remote sensing of global vegetation from EOS-MODIS. Remote sensing of Environment, 58(3), 289-298. DOI: [10.1016/S0034-4257(96)00072-7](https://doi.org/10.1016/S0034-4257(96)00072-7)
 
-Gitelson AA, Zur Y, Chivkunova OB, Merzlyak MN. 2002. Assessing carotenoid content in plant leaves with reflectance 
+Gitelson AA, Zur Y, Chivkunova OB, Merzlyak MN. 2002a. Assessing carotenoid content in plant leaves with reflectance 
 spectroscopy. Photochemistry and Photobiology 75:272–281. DOI: 
 [10.1562/0031-8655(2002)0750272ACCIPL2.0.CO2](https://doi.org/10.1562/0031-8655(2002)0750272ACCIPL2.0.CO2).
 
-Gitelson AA, Kaufman YJ, Stark R, Rundquist D. 2002. Novel algorithms for remote estimation of vegetation fraction. 
+Gitelson AA, Kaufman YJ, Stark R, Rundquist D. 2002b. Novel algorithms for remote estimation of vegetation fraction. 
 Remote Sensing of Environment 80:76–87. DOI: [10.1016/S0034-4257(01)00289-9](https://doi.org/10.1016/S0034-4257(01)00289-9).
 
 Gitelson AA, Viña A, Arkebauer TJ, Rundquist DC, Keydan G, Leavitt B. 2003. Remote estimation of leaf area index and 
@@ -620,7 +620,7 @@ Gitelson AA, Keydan GP, Merzlyak MN. 2006. Three-band model for noninvasive esti
 anthocyanin contents in higher plant leaves. Geophysical Research Letters 33:239. DOI: 
 [10.1029/2006GL026457](https://doi.org/10.1029/2006GL026457).
 
-Gitelson AA, Merzlyak MN, Chivkunova OB. 2007. Optical properties and nondestructive estimation of anthocyanin content 
+Gitelson AA, Merzlyak MN, Chivkunova OB. 2001. Optical properties and nondestructive estimation of anthocyanin content 
 in plant Leaves. Photochemistry and Photobiology 74:38–45. DOI: 
 [10.1562/0031-8655(2001)0740038OPANEO2.0.CO2](https://doi.org/10.1562/0031-8655(2001)0740038OPANEO2.0.CO2).
 
@@ -656,11 +656,11 @@ indices associated with physiological changes in nitrogen and water limited
 sunflower leaves. Remote Sensing of Environment 48 (2), 135–146. DOI:
 [10.1016/0034-4257(94)90136-8](https://doi.org/10.1016/0034-4257(94)90136-8)
 
-Penuelas J, Filella I, Gamon JA. 1995. Assessment of photosynthetic radiation-use efficiency with spectral reflectance. 
+Penuelas J, Filella I, Gamon JA. 1995a. Assessment of photosynthetic radiation-use efficiency with spectral reflectance. 
 The New Phytologist 131:291–296. DOI: 
 [10.1111/j.1469-8137.1995.tb03064.x](https://doi.org/10.1111/j.1469-8137.1995.tb03064.x).
 
-Penuelas J, Baret F, Filella I. 1995. Semi-empirical indices to assess carotenoids/chlorophyll-a ratio from leaf 
+Penuelas J, Baret F, Filella I. 1995b. Semi-empirical indices to assess carotenoids/chlorophyll-a ratio from leaf 
 spectral reflectance. Photosynthetica 31:221–230. [LINK](https://www.researchgate.net/publication/229084513_Semi-Empirical_Indices_to_Assess_CarotenoidsChlorophyll-a_Ratio_from_Leaf_Spectral_Reflectance).
 
 Penuelas J, Pinol J, Ogaya R, Filella I. 1997. Estimation of plant water concentration by the reflectance Water Index 
