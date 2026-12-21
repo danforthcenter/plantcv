@@ -108,6 +108,6 @@ spectral_index.__doc__ = f"""
 
     Returns
     -------
-    new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
-        Index image as a Spectral_data or MS_data object
+    new_hsi : plantcv.plantcv.classes.SpectralIndex
+        Index image as a SpectralIndex object
     """
