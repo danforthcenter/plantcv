@@ -51,7 +51,9 @@ _AVAILABLE_DEFAULT_INDICES_ = {
 def spectral_index(img, index, distance=20):
     """do not edit this docstring"""
     # Make a Spectral object
-    if isinstance(img, (Spectral_data, MS_data, Spectral)):
+    if isinstance(img, Spectral):
+        sp = img
+    elif isinstance(img, (Spectral_data, MS_data)):
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
     elif isinstance(img, np.ndarray):  # NOTE will break if we implement Spectral class fully
         sp = Spectral(img, wavelengths=[460, 530, 700])  # rough BGR wavelength

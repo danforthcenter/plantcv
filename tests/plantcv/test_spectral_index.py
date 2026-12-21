@@ -3,6 +3,7 @@ import numpy as np
 from plantcv.plantcv._globals import params
 from plantcv.plantcv.spectral_index import spectral_index, _AVAILABLE_DEFAULT_INDICES_
 from tests import synthetic
+from plantcv.plantcv.classes import Spectral
 
 R = synthetic.reflectance
 
@@ -172,3 +173,11 @@ def test_bgi_ms():
     test_array = synthetic.ms_data([460, 530])
     index_array = spectral_index(test_array, index="bgi")
     assert np.shape(index_array) == (10, 10)
+
+
+def test_spectral_class():
+    """Test for PlantCV."""
+    test_array = synthetic.ms_data([460, 530, 700])
+    sp = Spectral(test_array.array_data, wavelengths=[460, 530, 700])
+    sp_index = spectral_index(sp, index="egi")
+    assert np.shape(sp_index) == (10, 10)
