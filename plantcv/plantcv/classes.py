@@ -834,7 +834,7 @@ class SpectralIndex(Gray):
     uri : str, optional
         Uniform resource identifier of the source file.
     channel : str or float, optional
-        Source of the channel, e.g. a color channel label or a wavelength.
+        Source of the channel, e.g. the spectral index name.
 
     Attributes
     ----------
