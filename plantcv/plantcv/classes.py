@@ -861,12 +861,12 @@ class SpectralIndex(Gray):
             raise ValueError(f"SpectralIndex images must be 2-dimensional, got {self.ndim} dimensions.")
 
     def thumbnail(self):
-        """Create a pseudo color thumbnail for quick visualization.
+        """Create a grayscale thumbnail for quick visualization.
 
         Returns
         -------
-        Color
-            A Color image with channels ("B", "G", "R") built from the index image.
+        Gray
+            A grayscale image built from the index image.
         """
         index = self.view(np.ndarray)
         if np.nanmin(index) < 0:
