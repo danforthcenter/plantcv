@@ -40,7 +40,7 @@ HSI_INDICES = [
     ("pssr_car", 20, lambda: R(800) / R(470)),
     ("rgri", 20, lambda: R(670) / R(560)),
     ("rvsi", 20, lambda: ((R(714) + R(752)) / 2) - R(733)),
-    ("sipi", 20, lambda: (R(800) - R(670)) / (R(800) - R(480))),
+    ("sipi", 20, lambda: (R(800) - R(445)) / (R(800) - R(680))),
     ("sr", 20, lambda: R(800) / R(670)),
     ("vari", 20, lambda: (R(550) - R(670)) / (R(550) + R(670) - R(480))),
     ("vi_green", 20, lambda: (R(550) - R(670)) / (R(550) + R(670))),
