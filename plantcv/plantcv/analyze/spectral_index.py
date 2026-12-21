@@ -8,32 +8,34 @@ from plantcv.plantcv.fatal_error import fatal_error
 from plantcv.plantcv.warn import warn
 from plantcv.plantcv.visualize.histogram import histogram
 from plantcv.plantcv._helpers import _iterate_analysis
+from plantcv.plantcv.classes import SpectralIndex
 
 
 def spectral_index(index_img, labeled_mask, n_labels=1, bins=100, min_bin=0, max_bin=1, label=None):
     """Analyze spectral index values of objects in an image.
 
-    Inputs:
-    index_img    = Index image data (PlantCV Spectral_data object)
-    labeled_mask = Labeled mask of objects (32-bit).
-    n_labels     = Total number expected individual objects (default = 1).
-    bins         = Number of histogram bins (default = 100)
-    min_bin      = Minimum bin value (default = 0). "auto" will use the minimum value of the index image.
-    max_bin      = Maximum bin value (default = 1). "auto" will use the maximum value of the index image.
-    label        = Optional label parameter, modifies the variable name of
-                   observations recorded (default = pcv.params.sample_label).
+    Parameters
+    ----------
+    index_img : plantcv.plantcv.classes.SpectralIndex
+        Index image data.
+    labeled_mask : numpy.ndarray
+        Labeled mask of objects (32-bit).
+    n_labels : int, optional
+        Total number of expected individual objects. Default is 1.
+    bins : int, optional
+        Number of histogram bins. Default is 100.
+    min_bin : float or str, optional
+        Minimum bin value. ``"auto"`` uses the minimum value of the index image. Default is 0.
+    max_bin : float or str, optional
+        Maximum bin value. ``"auto"`` uses the maximum value of the index image. Default is 1.
+    label : str, optional
+        Label that modifies the variable name of observations recorded. Default is
+        ``plantcv.params.sample_label``.
 
-    Returns:
-    index_hist = Spectral index histogram plot
-
-    :param index_img: plantcv.plantcv.Spectral_data
-    :param labeled_mask: numpy.ndarray
-    :param n_labels: int
-    :param bins: int
-    :param min_bin: float
-    :param max_bin: float
-    :param label: str
-    :return index_hist: altair.FacetChart
+    Returns
+    -------
+    altair.FacetChart
+        Spectral index histogram plot.
     """
     # Set lable to params.sample_label if None
     if label is None:
@@ -41,30 +43,33 @@ def spectral_index(index_img, labeled_mask, n_labels=1, bins=100, min_bin=0, max
 
     _ = _iterate_analysis(img=index_img, labeled_mask=labeled_mask, n_labels=n_labels, label=label, function=_analyze_index,
                           **{"bins": bins, "min_bin": min_bin, "max_bin": max_bin})
-    index_hist = outputs.plot_dists(variable=f"index_frequencies_{index_img.array_type}")
+    index_hist = outputs.plot_dists(variable=f"index_frequencies_{index_img.channel}")
     _debug(visual=index_hist, filename=os.path.join(params.debug_outdir, str(params.device) + "_index_hist.png"))
     return index_hist
 
 
 def _analyze_index(img, mask, bins=100, min_bin=0, max_bin=1, label=None):
-    """This extracts the hyperspectral index statistics and writes the values  as observations out to
-       the Outputs class.
+    """Extract hyperspectral index statistics and write observations to the Outputs class.
 
-    Inputs:
-    img          = Instance of the Spectral_data class, usually the output from pcv.hyperspectral.extract_index
-    mask         = Binary mask made from selected contours
-    bins         = optional, number of classes to divide spectrum into
-    min_bin      = optional, minimum bin value ("auto" or user input minimum value)
-    max_bin      = optional, maximum bin value ("auto" or user input maximum value)
-    label        = optional label parameter, modifies the variable name of observations recorded
+    Parameters
+    ----------
+    img : plantcv.plantcv.classes.SpectralIndex
+        Spectral index data, usually the output from ``pcv.spectral_index``.
+    mask : numpy.ndarray
+        Binary mask made from selected contours.
+    bins : int, optional
+        Number of classes used to divide the spectrum. Default is 100.
+    min_bin : float or str, optional
+        Minimum bin value. ``"auto"`` uses the minimum value of the index image. Default is 0.
+    max_bin : float or str, optional
+        Maximum bin value. ``"auto"`` uses the maximum value of the index image. Default is 1.
+    label : str, optional
+        Label that modifies the variable name of observations recorded.
 
-    :param index_array: plantcv.plantcv.Spectral_data
-    :param mask: numpy.ndarray
-    :param bins: int
-    :param max_bin: float, str
-    :param min_bin: float, str
-    :param label: str
-    :return img: plantcv.plantcv.Spectral_data
+    Returns
+    -------
+    plantcv.plantcv.Spectral_data
+        The input spectral index image.
     """
     debug = params.debug
     params.debug = None
@@ -72,11 +77,11 @@ def _analyze_index(img, mask, bins=100, min_bin=0, max_bin=1, label=None):
     if len(np.shape(mask)) > 2 or len(np.unique(mask)) > 2:
         fatal_error("Mask should be a binary image of 0 and nonzero values.")
 
-    if len(np.shape(img.array_data)) > 2:  # NOTE pcv.spectral_index now returns a Gray, eventually check that class
-        fatal_error("index_array data should be a grayscale image.")
+    if not isinstance(img, SpectralIndex):
+        fatal_error("img data should be a SpectralIndex image.")
 
     # Mask data and collect statistics about pixels within the masked image
-    masked_array = img.array_data[np.where(mask > 0)]
+    masked_array = img[np.where(mask > 0)]
     masked_array = masked_array[np.isfinite(masked_array)]
 
     index_mean = np.nanmean(masked_array)
@@ -109,27 +114,27 @@ def _analyze_index(img, mask, bins=100, min_bin=0, max_bin=1, label=None):
     # Calculate histogram
     bin_labels, hist_percent = [], []
     if mask.any():
-        _, hist_data = histogram(img.array_data, mask=mask, bins=bins, lower_bound=b, upper_bound=maxval,
+        _, hist_data = histogram(img, mask=mask, bins=bins, lower_bound=b, upper_bound=maxval,
                                  hist_data=True)
         bin_labels, hist_percent = hist_data["pixel intensity"].tolist(), hist_data["proportion of pixels (%)"].tolist()
 
     # Restore user debug setting
     params.debug = debug
 
-    outputs.add_observation(sample=label, variable=f"mean_{img.array_type}", trait=f"Average {img.array_type} reflectance",
+    outputs.add_observation(sample=label, variable=f"mean_{img.channel}", trait=f"Average {img.channel} reflectance",
                             method="plantcv.plantcv.analyze.spectral_index", scale="reflectance", datatype=float,
                             value=float(index_mean), label="none")
 
-    outputs.add_observation(sample=label, variable=f"med_{img.array_type}", trait=f"Median {img.array_type} reflectance",
+    outputs.add_observation(sample=label, variable=f"med_{img.channel}", trait=f"Median {img.channel} reflectance",
                             method="plantcv.plantcv.analyze.spectral_index", scale="reflectance", datatype=float,
                             value=float(index_median), label="none")
 
-    outputs.add_observation(sample=label, variable=f"std_{img.array_type}",
-                            trait=f"Standard deviation {img.array_type} reflectance",
+    outputs.add_observation(sample=label, variable=f"std_{img.channel}",
+                            trait=f"Standard deviation {img.channel} reflectance",
                             method="plantcv.plantcv.analyze.spectral_index", scale="reflectance", datatype=float,
                             value=float(index_std), label="none")
 
-    outputs.add_observation(sample=label, variable=f"index_frequencies_{img.array_type}",
+    outputs.add_observation(sample=label, variable=f"index_frequencies_{img.channel}",
                             trait="index frequencies", method="plantcv.plantcv.analyze.spectral_index", scale="frequency",
                             datatype=list, value=hist_percent, label=bin_labels)
     return img
