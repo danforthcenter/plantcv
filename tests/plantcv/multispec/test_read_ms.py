@@ -107,4 +107,3 @@ def test_read_ms_bad_shape(tmpdir):
     cv2.imwrite(filename3, img3)
     with pytest.raises(RuntimeError):
         _ = read_ms(cache_dir, pattern="MS(\\d+)_BP0.*")
-
