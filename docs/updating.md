@@ -573,6 +573,10 @@ Below is an overview of all updates to function signatures through the developme
 * post v3.2: cropped = **plantcv.auto_crop**(*img, obj, padding_x=0, padding_y=0, color='black'*)
 * post v4.0: cropped = **plantcv.auto_crop**(*img, mask, padding_x=0, padding_y=0, color='black'*)
 
+#### plantcv.available_spectral_indices
+
+* pre v5.0: NA
+* post v5.0: available_indices = **plantcv.available_spectral_indices**(*img, distance=20*)
 
 #### plantcv.background_subtraction
 
