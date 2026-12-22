@@ -95,7 +95,7 @@ def spectral_index(img, index, distance=20):
 spectral_index.__doc__ = f"""
     Parameters
     ----------
-    img : plantcv.plantcv.Spectral_data, MS_data, object or numpy array (for some indices)
+    img : plantcv.plantcv.Spectral_data, plantcv.plantcv.MS_data, plantcv.plantcv.classes.Spectral, numpy.ndarray
         Data to calculate index on
     index : str,
         String from available indices or symbolic representation of a formula.
@@ -113,3 +113,45 @@ spectral_index.__doc__ = f"""
     new_hsi : plantcv.plantcv.classes.SpectralIndex
         Index image as a SpectralIndex object
     """
+
+
+def available_spectral_indices(img, distance=20):
+    """
+    List available spectral indices
+
+    Parameters
+    ----------
+    img : plantcv.plantcv.Spectral_data, plantcv.plantcv.MS_data, plantcv.plantcv.classes.Spectral, numpy.ndarray
+        Data to calculate index on
+    distance : int,
+        Acceptable distance from a collected wavelength to the desired wavelength in a formula.
+
+    Returns
+    -------
+    new_hsi : plantcv.plantcv.Spectral_data object or plantcv.plantcv.MS_data
+        Index image as a Spectral_data or MS_data object
+    """
+    available_wavelengths = []
+    if isinstance(img, (Spectral_data, MS_data)):
+        available_wavelengths = [k for k, _ in img.wavelength_dict.items()]
+    elif isinstance(img, Spectral):
+        available_wavelengths = img.wavelengths
+    elif isinstance(img, np.ndarray) and img.shape[-1] == 3:  # NOTE Color images
+        available_wavelengths = [460, 530, 700]
+
+    available_indices = []
+
+    for name, formula in _AVAILABLE_DEFAULT_INDICES_.items():
+        terms = re.findall("(R[0-9]{3,})", formula)
+        required_wavelengths = [int(k.strip("R")) for k in terms]
+        wave_found = []
+        for wv in required_wavelengths:
+            distances = np.abs(np.asarray(available_wavelengths, dtype=float) - wv)
+            if any(distances < distance):
+                wave_found.append(True)
+            else:
+                wave_found.append(False)
+        if all(wave_found):
+            available_indices.append(name)
+
+    return available_indices
