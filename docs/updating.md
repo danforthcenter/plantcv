@@ -865,6 +865,11 @@ Below is an overview of all updates to function signatures through the developme
 * post v4.9: lp_filtered = **plantcv.laplace_filter**(*gray_img, ksize, scale, roi=None*)
 * post v5.0: lp_filtered = **plantcv.laplace_filter**(*gray_img, ksize, scale=1, roi=None*)
 
+#### plantcv.learn.kmeans_search
+
+* pre v5.0: NA
+* post v5.0: tiled_img, models = **plantcv.learn.kmeans_search**(*img, img_dir, k_values, patch_sizes, out_dir="./kmeans_search", prefix="", mode=None, sigma=5, sampling=None, seed=1, num_imgs=0, n_init=10*)
+
 #### plantcv.learn.train_kmeans
 
 * pre v4.3: NA 
