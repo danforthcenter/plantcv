@@ -15,3 +15,10 @@ def test_available_spectral_indices_rgb():
     img = synthetic.plant_rgb()
     avail = available_spectral_indices(img, distance=20)
     assert avail == ['egi', 'sci', 'bgr', 'bgi']
+
+
+def test_available_spectral_indices_spectral():
+    """Test for PlantCV"""
+    img = synthetic.spectral_array()
+    avail = available_spectral_indices(img, distance=50)
+    assert len(avail) == 15
