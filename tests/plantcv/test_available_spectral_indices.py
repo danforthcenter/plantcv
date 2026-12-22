@@ -20,5 +20,6 @@ def test_available_spectral_indices_rgb():
 def test_available_spectral_indices_spectral():
     """Test for PlantCV"""
     img = synthetic.spectral_array()
+    img.wavelengths = [100, 200, 300, 400, 500, 600, 700]
     avail = available_spectral_indices(img, distance=50)
-    assert len(avail) == 15
+    assert len(avail) == 10
