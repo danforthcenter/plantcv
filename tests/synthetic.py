@@ -188,7 +188,7 @@ import cv2
 import numpy as np
 import pillow_heif
 import xarray as xr
-from plantcv.plantcv.classes import MS_data, Spectral_data
+from plantcv.plantcv.classes import MS_data, Spectral_data, Spectral
 from plantcv.plantcv.transform.standard_matrices import std_color_matrix, astro_color_matrix
 
 PLANT_SHAPE = (100, 120)
@@ -866,6 +866,18 @@ def spectral_data():
                          wavelength_dict={float(wl): float(i) for i, wl in enumerate(SPECTRAL_WAVELENGTHS)},
                          samples=SPECTRAL_SHAPE[1], lines=SPECTRAL_SHAPE[0], interleave="bil",
                          wavelength_units="nm", array_type="datacube", filename="synthetic", default_bands=None)
+
+
+def spectral_array():
+    """Create the hyperspectral datacube.
+
+    Returns
+    -------
+    plantcv.plantcv.classes.Spectral
+        Hyperspectral data object with reflectance(wavelength) in each band and no default bands.
+    """
+    array_data = np.stack([reflectance(wl) for wl in SPECTRAL_WAVELENGTHS], axis=-1)
+    return Spectral(input_array=array_data, wavelengths=SPECTRAL_WAVELENGTHS)
 
 
 def spectral_mask():
