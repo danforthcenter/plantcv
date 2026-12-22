@@ -134,9 +134,9 @@ def available_spectral_indices(img, distance=20):
     available_wavelengths = []
     if isinstance(img, (Spectral_data, MS_data)):
         available_wavelengths = [k for k, _ in img.wavelength_dict.items()]
-    if isinstance(img, Spectral):
+    elif isinstance(img, Spectral):
         available_wavelengths = img.wavelengths
-    if isinstance(img, np.ndarray) and img.shape[-1] == 3:  # NOTE Color images
+    elif isinstance(img, np.ndarray) and img.shape[-1] == 3:  # NOTE Color images
         available_wavelengths = [460, 530, 700]
 
     available_indices = []
