@@ -12,7 +12,53 @@ from math import floor
 
 
 class Spectral_data:
-    """PlantCV Hyperspectral data class"""
+    """Hyperspectral or multispectral datacube and its metadata.
+
+    Instances are normally created by PlantCV, e.g. by ``pcv.readimage`` with ``mode="envi"``, rather than by hand.
+    Every parameter is stored as an attribute with the same name.
+
+    Parameters
+    ----------
+    array_data : numpy.ndarray
+        Image data. Datacubes have shape (lines, samples, bands).
+    max_wavelength : float
+        Largest available wavelength.
+    min_wavelength : float
+        Smallest available wavelength.
+    max_value : float
+        Largest pixel value in array_data.
+    min_value : float
+        Smallest pixel value in array_data.
+    d_type : type or numpy.dtype
+        Data type of array_data.
+    wavelength_dict : dict
+        Available wavelengths (keys) and their positions on the band axis of array_data (values).
+    samples : int
+        Width of a single band in pixels.
+    lines : int
+        Height of a single band in pixels.
+    interleave : str
+        Interleave type of the source file: "bil", "bip", or "bsq" (upper or lower case), or "NA" if the data
+        were not read from an interleaved file.
+    wavelength_units : str
+        Units of the wavelengths, e.g. "nm".
+    array_type : str
+        Type of data stored in array_data, e.g. "datacube" or "multispectral".
+    filename : str
+        Name of the file the data originated from.
+    default_bands : list or None
+        Positions on the band axis of the bands used to make the pseudo-RGB image: one for a grayscale image or
+        three for an RGB image. If None, bands are selected from the available wavelengths.
+    byte_order : int or str, optional
+        Byte order in the ENVI standard (default = 0). Written to file by ``write_data``.
+    file_type : str, optional
+        File type in the ENVI standard (default = "ENVI"). Written to file by ``write_data``.
+    header_offset : int, optional
+        Number of bytes to skip at the start of the file in the ENVI standard (default = 0). Written
+        to file by ``write_data``.
+    metadata : dict, optional
+        Additional metadata. An empty dictionary is stored if None (default = None).
+    """
 
     def __init__(self, array_data, max_wavelength, min_wavelength, max_value, min_value, d_type, wavelength_dict,
                  samples, lines, interleave, wavelength_units, array_type, filename, default_bands,
@@ -51,7 +97,22 @@ class Spectral_data:
             self.metadata = {}
 
     def pseudo_rgb(self):
-        """Make a pseudo rgb"""
+        """Make a pseudo-RGB image.
+
+        Uses default_bands if available. Otherwise, uses the bands closest to 480, 540, and 630 nm if the data
+        cover that range, or the first, middle, and last bands if not. Data with one wavelength or none are
+        repeated in all three channels.
+
+        Returns
+        -------
+        numpy.ndarray
+            Gamma-corrected uint8 image with three channels.
+
+        Raises
+        ------
+        RuntimeError
+            If default_bands does not contain one or three valid band positions.
+        """
         # Make shorter variable names for data from the spectral class instance object
         array_data = self.array_data
         default_bands = self.default_bands
@@ -148,7 +209,55 @@ def _make_no_default_bands_pseudo_rgb(spectral_data):
 
 
 class PSII_data:
-    """PSII data class"""
+    """Photosynthesis datasets measured from one plant image acquisition.
+
+    Instances are normally created by ``pcv.photosynthesis.read_cropreporter``. Each dataset attribute is None if
+    the acquisition did not include that dataset. Otherwise, it holds an object that loads the image data from file
+    the first time the data are accessed, e.g. ``ps.chl.chlorophyll``.
+
+    Parameters
+    ----------
+    metadata : dict, optional
+        Metadata of the acquisition. An empty dictionary is stored if None (default = None).
+
+    Attributes
+    ----------
+    metadata : dict
+        Metadata of the acquisition, e.g. the contents of the CropReporter .INF file.
+    datapath : str or None
+        Directory of the source files. Only set at initialization if metadata is None.
+    filename : str or None
+        Name of the metadata file. Only set at initialization if metadata is None.
+    aph : APH or None
+        Alpha light absorption coefficient data, with attributes ``red`` and ``farred``.
+    chl : CHL or None
+        Chlorophyll fluorescence data, with attribute ``chlorophyll``.
+    clr : CLR or None
+        Color image data, with attribute ``color``.
+    npq : NPQ or None
+        Non-photochemical quenching data, with attributes ``ojip_dark`` and ``ojip_light``.
+    psd : PSD or None
+        Dark-adapted OJIP fluorescence data, with attribute ``ojip_dark``.
+    psl : PSL or None
+        Light-adapted OJIP fluorescence data, with attribute ``ojip_light``.
+    pmd : PMD or None
+        Dark-adapted pulse-amplitude modulated (PAM) fluorescence data, with attribute ``pam_dark``.
+    pml : PML or None
+        Light-adapted PAM fluorescence data, with attribute ``pam_light``.
+    pmt : PMT or None
+        Time-resolved PAM fluorescence data, with attribute ``pam_time``.
+    spectral : Spectral_data or None
+        Spectral reflectance data. Not set by ``pcv.photosynthesis.read_cropreporter``, which stores
+        these data in ``spc.spectral``.
+    gfp : GFP or None
+        Green fluorescent protein data, with attributes ``green`` and ``auto`` (autofluorescence).
+    rfp : RFP or None
+        Red fluorescent protein data, with attribute ``red``.
+    ojip_dark : xarray.DataArray or None
+        Dark-adapted OJIP measurements from the psd or npq dataset.
+    ojip_light : xarray.DataArray or None
+        Light-adapted OJIP measurements from the psl or npq dataset.
+    """
 
     def __init__(self, metadata: dict = None):
         self.metadata = metadata
@@ -174,6 +283,10 @@ class PSII_data:
 
     @property
     def ojip_dark(self):
+        """Dark-adapted OJIP measurements, loaded from file on first access.
+
+        Can be set to the measurements or to the name of the dataset attribute that contains them, e.g. "npq".
+        """
         if isinstance(self._ojip_dark, str):
             self._ojip_dark = getattr(self.__dict__[self._ojip_dark], "ojip_dark", None)
         return self._ojip_dark
@@ -184,6 +297,10 @@ class PSII_data:
 
     @property
     def ojip_light(self):
+        """Light-adapted OJIP measurements, loaded from file on first access.
+
+        Can be set to the measurements or to the name of the dataset attribute that contains them, e.g. "npq".
+        """
         if isinstance(self._ojip_light, str):
             self._ojip_light = getattr(self.__dict__[self._ojip_light], "ojip_light", None)
         return self._ojip_light
@@ -194,18 +311,31 @@ class PSII_data:
 
 
 class Point:
-    """Point annotation/collection class to use in Jupyter notebooks. It allows the user to
-    interactively click to collect coordinates from an image. Left click collects the point and
-    right click removes the closest collected point
+    """Interactive tool for collecting point coordinates from an image in Jupyter notebooks.
+
+    Left click on the image to collect a point. Right click to remove the closest collected point.
+
+    Parameters
+    ----------
+    img : numpy.ndarray
+        BGR color image to display.
+    figsize : tuple, optional
+        Width and height of the figure in inches (default = (12, 6)).
+
+    Attributes
+    ----------
+    points : list of tuple
+        Collected points as (x, y) coordinates.
+    events : list of matplotlib.backend_bases.MouseEvent
+        Mouse clicks received so far.
+    fig : matplotlib.figure.Figure
+        Figure that displays the image.
+    ax : matplotlib.axes.Axes
+        Axes that display the image and the collected points.
     """
 
     def __init__(self, img, figsize=(12, 6)):
-        """
-        Initialization
-        :param img: image data
-        :param figsize: desired figure size, (12,6) by default
-        :attribute points: list of points as (x,y) coordinates tuples
-        """
+        """Display the image and start collecting mouse clicks."""
         self.fig, self.ax = plt.subplots(1, 1, figsize=figsize)
         self.ax.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
 
@@ -215,7 +345,13 @@ class Point:
         self.fig.canvas.mpl_connect('button_press_event', self.onclick)
 
     def onclick(self, event):
-        """Handle mouse click events"""
+        """Add a point on left click or remove the closest point on any other click.
+
+        Parameters
+        ----------
+        event : matplotlib.backend_bases.MouseEvent
+            Mouse click on the image.
+        """
         self.events.append(event)
         if event.button == 1:
 
@@ -231,7 +367,25 @@ class Point:
 
 
 class Objects:
-    """Class for managing image contours/objects and their hierarchical relationships."""
+    """Image contours and their hierarchical relationships.
+
+    PlantCV uses this class for regions of interest, e.g. those returned by ``pcv.roi.rectangle``. Iterating over
+    an instance yields one Objects instance per contour.
+
+    Parameters
+    ----------
+    contours : list, optional
+        Contours in OpenCV format. If None, both contours and hierarchy are set to empty lists (default = None).
+    hierarchy : list, optional
+        Contour hierarchies in OpenCV format, in the same order as contours (default = None).
+
+    Attributes
+    ----------
+    contours : list
+        Contours in OpenCV format.
+    hierarchy : list or numpy.ndarray
+        Contour hierarchies in OpenCV format, in the same order as contours.
+    """
 
     def __init__(self, contours: list = None, hierarchy: list = None):
         self.contours = contours
@@ -252,24 +406,84 @@ class Objects:
         raise StopIteration
 
     def append(self, contour, h):
-        """Append a contour and its hierarchy to the object"""
+        """Append a contour and its hierarchy.
+
+        Parameters
+        ----------
+        contour : numpy.ndarray or list
+            Contour in OpenCV format.
+        h : numpy.ndarray or list
+            Hierarchy of the contour in OpenCV format.
+        """
         self.contours.append(contour)
         self.hierarchy.append(h)
 
     def save(self, filename):
-        """Save the object to a file"""
+        """Save the contours and hierarchy to a NumPy .npz file.
+
+        Parameters
+        ----------
+        filename : str
+            Path of the output file. The extension .npz is added if missing.
+        """
         np.savez(filename, contours=self.contours, hierarchy=self.hierarchy)
 
     @staticmethod
     def load(filename):
-        """Load a saved object file"""
+        """Load contours and hierarchy from a file created with ``save``.
+
+        Parameters
+        ----------
+        filename : str
+            Path of the .npz file, including the extension.
+
+        Returns
+        -------
+        Objects
+            Instance with the saved contours and hierarchy.
+        """
         file = np.load(filename)
         obj = Objects(file['contours'].tolist(), file['hierarchy'])
         return obj
 
 
 class MS_data:
-    """PlantCV Multispectral data class"""
+    """Multispectral image and its metadata.
+
+    Instances are normally created by ``pcv.multispec.read_ms``, which combines one grayscale image per wavelength.
+
+    Parameters
+    ----------
+    array_data : numpy.ndarray
+        Image data with shape (height, width, wavelengths).
+    wavelength_dict : dict
+        Available wavelengths (keys) and their positions on the last axis of array_data (values).
+    max_wavelength : int or float
+        Largest available wavelength.
+    min_wavelength : int or float
+        Smallest available wavelength.
+    filename : str
+        File or directory the data originated from.
+    metadata : dict, optional
+        Additional metadata, e.g. the directory and names of the source files (default = None).
+
+    Attributes
+    ----------
+    array_data : numpy.ndarray
+        Image data with shape (height, width, wavelengths).
+    wavelength_dict : dict
+        Available wavelengths (keys) and their positions on the last axis of array_data (values).
+    max_wavelength : int or float
+        Largest available wavelength.
+    min_wavelength : int or float
+        Smallest available wavelength.
+    filename : str
+        File or directory the data originated from.
+    default_bands : None
+        Set to None at initialization and not used by ``pseudo_rgb``.
+    metadata : dict or None
+        Additional metadata.
+    """
 
     def __init__(self,
                  array_data,
@@ -293,7 +507,16 @@ class MS_data:
         self.metadata = metadata
 
     def pseudo_rgb(self):
-        """Make pseudo rgb image on the fly"""
+        """Make a pseudo-RGB image.
+
+        Uses the bands closest to 480, 540, and 630 nm if the data cover that range, or the first, middle, and last
+        bands if not.
+
+        Returns
+        -------
+        numpy.ndarray
+            Gamma-corrected uint8 image with shape (height, width, 3).
+        """
         array_data = self.array_data
         waves = list(self.wavelength_dict)
 
@@ -325,7 +548,25 @@ class MS_data:
         return pseudo_rgb
 
     def select(self, wavelength, ms=True):
-        """Select a wavelength"""
+        """Select one or more wavelengths.
+
+        Parameters
+        ----------
+        wavelength : int, float, or list
+            Wavelength or wavelengths to select. Each one must be a key of wavelength_dict.
+        ms : bool, optional
+            If True, return an MS_data instance. If False, return only the image data (default = True).
+
+        Returns
+        -------
+        MS_data or numpy.ndarray
+            Data for the selected wavelengths, in the order requested.
+
+        Raises
+        ------
+        KeyError
+            If a wavelength is not available.
+        """
         if not isinstance(wavelength, list):
             wavelength = [wavelength]
         wavelength_dict_new = {}
