@@ -1,6 +1,7 @@
 from plantcv.plantcv.spectral_index import available_spectral_indices
 from tests import synthetic
 
+
 def test_available_spectral_indices():
     """Test for PlantCV"""
     img = synthetic.spectral_data()
