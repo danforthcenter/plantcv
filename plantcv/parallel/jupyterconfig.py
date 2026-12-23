@@ -10,6 +10,88 @@ from plantcv.parallel.message import parallel_print
 
 
 class JupyterConfig:
+    """Configuration for running the active Jupyter notebook as a parallel workflow.
+
+    Creating an instance in a notebook converts the notebook to a Python script. Code cells that contain an
+    ``# @ignore`` comment and lines that call ``plot_image`` are left out of the script. Change the attributes to
+    configure the workflow, then start it with ``run``.
+
+    Attributes
+    ----------
+    verbose : bool
+        Whether to print messages about configuration changes and progress (default = True).
+    notebook : str
+        Name of the notebook, taken from the JPY_SESSION_NAME environment variable, or "not_found" outside of
+        a notebook.
+    workflow : str
+        Name of the Python script made from the notebook. Same as notebook, but with the extension .py.
+    config : str
+        Name of the JSON file the configuration is saved to. By default, same as notebook, but with the
+        extension .json.
+    analysis_script : bool
+        Whether the workflow script exists.
+    input_dir : str
+        Directory of the input images (default = ".").
+    results : str
+        Name of the output JSON results file and prefix of the CSV files made from it. Same as notebook, but with
+        "_parallel_results" in place of the extension.
+    filename_metadata : list of str
+        Metadata terms that make up the image filenames, in order. If empty, placeholder terms are made from the
+        filenames (default = []).
+    img_outdir : str
+        Output directory for saved images (default = "./output_images").
+    include_all_subdirs : bool
+        Whether to include images in subdirectories of input_dir (default = True).
+    tmp_dir : str
+        Directory where the temporary files are created (default = ".").
+    start_date : str or None
+        Only use images taken on or after this date, in the format of timestampformat (default = None).
+    end_date : str or None
+        Only use images taken on or before this date, in the format of timestampformat (default = None).
+    imgformat : str or list of str
+        Extensions of the image files to use. "all" includes the common image formats (default = "all").
+    delimiter : str
+        Character that separates the metadata terms in the image filenames, or a regular expression to parse them
+        (default = "_").
+    metadata_filters : dict
+        Metadata terms (keys) and the value or list of values to keep (values) (default = {}).
+    metadata_regex : dict
+        Metadata terms (keys) and the regular expression to find in their values (values) (default = {}).
+    timestampformat : str
+        Format of the timestamps, as used by ``datetime.strptime`` (default = "%Y-%m-%dT%H:%M:%S.%fZ").
+    writeimg : bool
+        Whether the workflow should save output images (default = False).
+    other_args : dict
+        Names (keys) and values (values) of additional inputs for the workflow (default = {}).
+    groupby : list of str
+        Metadata terms used to group images. Each group is analyzed by one job (default = ["filepath"]).
+    group_name : str
+        Metadata term used to name the images in a group, or "auto" to name them image1, image2, and so on
+        (default = "auto").
+    checkpoint : bool
+        Whether to keep track of completed jobs so that an interrupted run can be continued (default = True).
+    cleanup : bool
+        Whether to delete the temporary files after a complete run (default = True).
+    append : bool
+        Whether to add to existing results instead of replacing them (default = False).
+    cluster : str
+        Type of Dask cluster that runs the jobs, e.g. "LocalCluster" or "SLURMCluster"
+        (default = "LocalCluster").
+    cluster_config : dict
+        Settings of the cluster, e.g. ``n_workers``, the maximum number of jobs to run at the same time.
+
+    See Also
+    --------
+    plantcv.parallel.WorkflowConfig : Configuration for running a workflow script in parallel.
+
+    Examples
+    --------
+    >>> from plantcv.parallel import JupyterConfig
+    >>> jupcon = JupyterConfig()  # doctest: +SKIP
+    >>> jupcon.input_dir = "path/to/images"  # doctest: +SKIP
+    >>> jupcon.run()  # doctest: +SKIP
+    """
+
     # initialization based mainly on plantcv/parallel/WorkflowConfig class
     def __init__(self):
         object.__setattr__(self, "verbose", True)
@@ -216,10 +298,10 @@ class JupyterConfig:
     def import_config(self, config_file):
         """Import a configuration file.
 
-        Input variables:
-        config_file = Configuration file to import
-
-        :param config_file: str
+        Parameters
+        ----------
+        config_file : str
+            Name of the JSON configuration file to import.
         """
         # Open the file for reading
         with open(config_file, "r") as fp:
