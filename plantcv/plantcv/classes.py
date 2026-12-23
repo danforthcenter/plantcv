@@ -246,9 +246,8 @@ class PSII_data:
         Light-adapted PAM fluorescence data, with attribute ``pam_light``.
     pmt : PMT or None
         Time-resolved PAM fluorescence data, with attribute ``pam_time``.
-    spectral : Spectral_data or None
-        Spectral reflectance data. Not set by ``pcv.photosynthesis.read_cropreporter``, which stores
-        these data in ``spc.spectral``.
+    spc : SPC or None
+        Spectral reflectance data, with attribute ``spectral``.
     gfp : GFP or None
         Green fluorescent protein data, with attributes ``green`` and ``auto`` (autofluorescence).
     rfp : RFP or None
@@ -277,7 +276,7 @@ class PSII_data:
         self.pmd = None
         self.pml = None
         self.pmt = None
-        self.spectral = None
+        self.spc = None
         self.gfp = None
         self.rfp = None
 
