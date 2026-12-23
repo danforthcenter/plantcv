@@ -29,9 +29,10 @@ PSII_data instance containing [xarray DataArrays](http://xarray.pydata.org/en/st
     - Green fluorescence protein (GFP) measurements are stored in the attribute `gfp`, which has `green` fluorescence (GFP, 525 nm) and `auto` fluorescence (Auto, 585 nm) attributes containing numpy arrays.
     - Red fluorescence protein (RFP) measurements are stored in the attribute `rfp`, which has a `red` attribute containing a numpy array of RFP fluorescence (585 nm).
     - Alpha light absorption coefficient (APH) measurements are stored in the attribute `aph` and include reflected light frames for red (640 nm) and far-red (732 nm) wavelengths. `ps.aph` contains the red and far-red frames, which are accessed as `ps.aph.red` and `ps.aph.farred`, respectively. The Fdark frame, if collected, is not stored. 
-    - Spectral measurements are stored as a PlantCV [Spectral_data](Spectral_data.md) object in the attribute
-      `spectral`. Frames are stored by reflectance wavelength and can include: blue (475nm), green (550nm), red (640nm),
-      green2 (540nm), far-red (710nm), and near-infrared (770nm).
+    - Spectral measurements are stored in the attribute `spc`, which has a `spectral` attribute containing a PlantCV
+      [Spectral_data](Spectral_data.md) object, accessed as `ps.spc.spectral`. Frames are stored by reflectance
+      wavelength and can include: blue (475nm), green (550nm), red (640nm), green2 (540nm), far-red (710nm), and
+      near-infrared (770nm).
 - **Example use:**
     - [Use In PSII Tutorial](https://plantcv.org/tutorials/photosynthesis-multiobject)
 
