@@ -4,21 +4,55 @@ from shutil import move
 
 
 class WorkflowInputs:
-    """Class for setting workflow inputs in Jupyter."""
+    """Workflow inputs set by hand while developing a workflow in Jupyter.
+
+    When the notebook is converted to a script that is run in parallel, replace this class with ``workflow_inputs``,
+    which reads the inputs from the command line instead.
+
+    Parameters
+    ----------
+    images : list of str
+        Paths of one or more image files.
+    names : str
+        Comma-delimited names, one for each image and in the same order as images, e.g. "vis,nir".
+    result : str
+        Name of the output results file.
+    outdir : str, optional
+        Output directory for saved images (default = ".").
+    writeimg : bool, optional
+        Whether the workflow should save output images (default = False).
+    debug : str or None, optional
+        Debug mode: None, "print", or "plot" (default = None).
+    **kwargs
+        Additional, user-defined workflow inputs. Each one is stored as an attribute with the same name.
+
+    Attributes
+    ----------
+    result : str
+        Name of the output results file.
+    outdir : str
+        Output directory for saved images.
+    writeimg : bool
+        Whether the workflow should save output images.
+    debug : str or None
+        Debug mode.
+
+    Notes
+    -----
+    Each image path is stored as an attribute named after the lowercase version of its name in names. The images and
+    names parameters are not stored themselves.
+
+    Examples
+    --------
+    >>> from plantcv.parallel import WorkflowInputs
+    >>> args = WorkflowInputs(images=["rgb.png", "nir.png"], names="vis,nir", result="results.json")
+    >>> args.vis
+    'rgb.png'
+    """
 
     def __init__(self, images: list, names: str, result: str, outdir: str = ".", writeimg: bool = False,
                  debug: str = None, **kwargs):
-        """Configure input variables for a PlantCV workflow.
-
-        Keyword arguments:
-        images = A list of one or more image files.
-        names = A comma-delimited list containing a unique name for each image.
-        result = An output JSON or CSV filename.
-        outdir = An output directory for saved images (default = '.').
-        writeimg = Save output images (default = False).
-        debug = Set debug mode to None, 'print', or 'plot' (default = None).
-        kwargs = Additional, user-defined workflow inputs.
-        """
+        """Configure input variables for a PlantCV workflow."""
         self.result = result
         self.outdir = outdir
         self.writeimg = writeimg
@@ -48,7 +82,45 @@ def _NameImages(names: str, img_list: list):
 
 
 class workflow_inputs:
-    """Class for parsed PlantCV workflow command-line options"""
+    """Workflow inputs parsed from the command line.
+
+    Used in workflow scripts that are run in parallel, where PlantCV builds the command line of each job. Use
+    ``WorkflowInputs`` to set the same inputs by hand in Jupyter.
+
+    Parameters
+    ----------
+    *other_args : str
+        Names of additional, user-defined command-line options. Each one is stored as an attribute with the same
+        name, which is a string, or None if the option was not used.
+
+    Attributes
+    ----------
+    images : list of str
+        Paths of the input images.
+    names : str
+        Comma-delimited names, one for each image and in the same order as images.
+    result : str
+        Name of the output results file. If checkpointing is on, reading this attribute marks the job as complete,
+        so it should only be read once, when the results are saved.
+    checkpoint : str
+        Whether checkpointing is on. "true" (upper or lower case) turns it on.
+    tmpfile : str
+        Path of the temporary results file of the job. The checkpoint files are named after it.
+    outdir : str
+        Output directory for saved images (default = ".").
+    writeimg : bool
+        Whether the workflow should save output images (default = False).
+    debug : str or None
+        Debug mode: None, "print", or "plot" (default = None).
+
+    Notes
+    -----
+    Each image path is also stored as an attribute named after the lowercase version of its name in names, e.g.
+    ``args.image1``.
+
+    If checkpointing is on, a file with the suffix ``_attempt`` is created at initialization and renamed to have the
+    suffix ``_complete`` when result is read.
+    """
 
     def __init__(self, *other_args):
         """Configure input variables"""
