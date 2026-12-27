@@ -15,7 +15,7 @@ indices. There is also a parameter to allow some flexibility if the required wav
 	- distance - Max distance between a target wavelength and a wavelength to use. Defaults to 20.
 
 !!! note
-	Known index list: "ndvi", "gdvi", "gndvi", "savi", "pri", "ari", "ci_rededge", "cri550",
+	Known index list: "ndvi", "gdvi", "dvi", "rdvi", "nli", "endvi", "gndvi", "savi", "pri", "ari", "ci_rededge", "cri550",
             "cri700", "egi", "evi", "gli", "sci", "bgr", "bgi", "mari", "mcari", "mtci",
             "ndre", "npci", "psnd_chla", "psnd_chlb", "psnd_car", "psri",
             "pssr_chla", "pssr_chlb", "pssr_car", "rgri", "rvsi", "sipi", "sr",
@@ -104,6 +104,24 @@ Index range: -∞, ∞
 
 **plantcv.spectral_index**(*hsi, index="cri700", distance=20*)
 
+### DVI
+
+Calculates the Difference Vegetation Index using reflectance values ([Tucker 1979](#references)):
+
+```
+DVI = (NIR - RED)
+```
+
+Here, we use ~R800 for NIR and ~R670 for RED:
+
+```
+DVI = (R800 - R670)
+```
+
+Index range: -∞, ∞
+
+**plantcv.spectral_index**(*hsi, index="dvi", distance=20*)
+
 ### EGI
 
 Calculates the Excess Green Index using RGB values ([Woebbecke et al., 1995](#references)):
@@ -126,6 +144,24 @@ Index range: -1, 2
 
 **plantcv.spectral_index**(*img, index="egi", distance=40*)
   
+### ENDVI
+
+Calculates the Enhanced Normalized Difference Vegetation Index using reflectance values ([MaxMax](#references)):
+
+```
+ENDVI = ((NIR + GREEN) - (2 * BLUE)) / ((NIR + GREEN) + (2 * BLUE))
+```
+
+Here, we use ~R800 for NIR, ~R550 for GREEN, and ~R480 for BLUE:
+
+```
+ENDVI = ((R800 + R550) - (2 * R480)) / ((R800 + R550) + (2 * R480))
+```
+
+Index range: -1.0, 1.0
+
+**plantcv.spectral_index**(*hsi, index="endvi", distance=20*)
+
 ### EVI
 
 Calculates the Enhanced Vegetation index using reflectance values ([Huete et al., 1997](#references)):
@@ -276,6 +312,26 @@ Index range: -1.0, 1.0
 
 **plantcv.spectral_index**(*hsi, index="ndvi", distance=20*)
 
+### NLI
+
+Calculates the Non-Linear Index using reflectance values ([Goel and Qin 1994](#references)):
+
+```
+NLI = (NIR^2 - RED) / (NIR^2 + RED)
+```
+
+Here, we use ~R800 for NIR and ~R670 for RED:
+
+```
+NLI = (R800^2 - R670) / (R800^2 + R670)
+```
+
+NIR is squared but RED is not, so NLI values depend on how reflectance is scaled.
+
+Index range: -1.0, 1.0
+
+**plantcv.spectral_index**(*hsi, index="nli", distance=20*)
+
 ### NPCI
 
 Calculates the Normalized Pigments Chlorophyll index using reflectance values ([Penuelas et al., 1994](#references)):
@@ -389,6 +445,24 @@ PSSR_CAR = R800 / R470
 Index range: 0.0, ∞
 
 **plantcv.spectral_index**(*hsi, index="pssr_car", distance=20*)
+
+### RDVI
+
+Calculates the Renormalized Difference Vegetation Index using reflectance values ([Roujean and Breon 1995](#references)):
+
+```
+RDVI = (NIR - RED) / sqrt(NIR + RED)
+```
+
+Here, we use ~R800 for NIR and ~R670 for RED:
+
+```
+RDVI = (R800 - R670) / sqrt(R800 + R670)
+```
+
+Index range: -∞, ∞
+
+**plantcv.spectral_index**(*hsi, index="rdvi", distance=20*)
 
 ### RGRI
 
@@ -624,6 +698,10 @@ Gitelson AA, Merzlyak MN, Chivkunova OB. 2001. Optical properties and nondestruc
 in plant Leaves. Photochemistry and Photobiology 74:38–45. DOI: 
 [10.1562/0031-8655(2001)0740038OPANEO2.0.CO2](https://doi.org/10.1562/0031-8655(2001)0740038OPANEO2.0.CO2).
 
+Goel NS, Qin W. 1994. Influences of canopy architecture on relationships between various vegetation indices and LAI and
+FPAR: A computer simulation. Remote Sensing Reviews 10:309–347. DOI:
+[10.1080/02757259409532252](https://doi.org/10.1080/02757259409532252).
+
 Huete AR. 1988. A soil-adjusted vegetation index (SAVI). Remote Sensing of Environment 25:295–309. 
 DOI: [10.1016/0034-4257(88)90106-X](https://doi.org/10.1016/0034-4257(88)90106-X).
 
@@ -641,6 +719,9 @@ Photography for Documentation of Grazing Impacts on Wheat. Geocarto Internationa
 
 Mathieu R, Pouget M, Cervelle B, Escadafal R. 1998. Relationships between satellite-based radiometric indices simulated using laboratory reflectance data and typic soil color of an arid environment. Remote Sensing of Environment 66(1):17–28. DOI: https://doi.org/10.1016/S0034-4257(98)00030-3
 Zarco-Tejada PJ, Berjón A, López-Lozano R, Miller JR, Martín P, Cachorro V, González MR, de Frutos A. 2005. Assessing vineyard condition with hyperspectral indices: Leaf and canopy reflectance simulation in a row-structured discontinuous canopy. Remote Sensing of Environment 99(3):271–287. ISSN 0034-4257. DOI: [10.1016/j.rse.2005.09.002](https://doi.org/10.1016/j.rse.2005.09.002)
+
+MaxMax (LDP LLC). Enhanced Normalized Difference Vegetation Index.
+[LINK](https://maxmax.com/maincamerapage/remote-sensing/enhanced-normalized-difference-vegetation-index).
 
 Merton R, Huntington J. 1999. Early simulation results of the ARIES-1 satellite sensor for multi-temporal vegetation 
 research derived from AVIRIS. [LINK](https://aviris.jpl.nasa.gov/proceedings/workshops/99_docs/41.pdf).
@@ -666,6 +747,10 @@ spectral reflectance. Photosynthetica 31:221–230. [LINK](https://www.researchg
 Penuelas J, Pinol J, Ogaya R, Filella I. 1997. Estimation of plant water concentration by the reflectance Water Index 
 WI (R900/R970). International Journal of Remote Sensing 18:2869–2875. DOI: [10.1080/014311697217396](https://doi.org/10.1080/014311697217396).
 
+Roujean JL, Breon FM. 1995. Estimating PAR absorbed by vegetation from bidirectional reflectance measurements. Remote
+Sensing of Environment 51:375–384. DOI:
+[10.1016/0034-4257(94)00114-3](https://doi.org/10.1016/0034-4257(94)00114-3).
+
 Rouse JW, Haas RH, Scheel JA, Deering DW. 1974. Monitoring Vegetation Systems in the Great Plains with ERTS. In: 
 Freden SC, Mercanti EP, Becker MA eds. Third Earth Resources Technology Satellite-1 Symposium: The Proceedings of a 
 Symposium Held by Goddard Space Flight Center at Washington, D.C. on December 10-14, 1973 : Prepared at Goddard Space 
@@ -675,6 +760,10 @@ Flight Center. Scientific and Technical Information Office, National Aeronautics
 Sripada RP, Heiniger RW, White JG, Meijer AD. 2006. Aerial Color Infrared Photography for Determining Early In-Season 
 Nitrogen Requirements in Corn. Agronomy Journal 98:968–977. DOI: 
 [10.2134/agronj2005.0200](https://doi.org/10.2134/agronj2005.0200).
+
+Tucker CJ. 1979. Red and photographic infrared linear combinations for monitoring vegetation. Remote Sensing of
+Environment 8:127–150. DOI:
+[10.1016/0034-4257(79)90013-0](https://doi.org/10.1016/0034-4257(79)90013-0).
 
 Woebbecke DM, Meyer GE, Von Bargen K, Mortensen DA. 1995. Color indices for weed identification under various 
 soil, residue, and lighting conditions. Transactions of the ASAE. American Society of Agricultural Engineers 38:259–269.

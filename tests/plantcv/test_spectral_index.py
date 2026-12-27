@@ -13,6 +13,10 @@ R = synthetic.reflectance
 HSI_INDICES = [
     ("ndvi", 20, lambda: (R(800) - R(670)) / (R(800) + R(670))),
     ("gdvi", 20, lambda: R(800) - R(550)),
+    ("dvi", 20, lambda: R(800) - R(670)),
+    ("rdvi", 20, lambda: (R(800) - R(670)) / np.sqrt(R(800) + R(670))),
+    ("nli", 20, lambda: (np.square(R(800)) - R(670)) / (np.square(R(800)) + R(670))),
+    ("endvi", 20, lambda: ((R(800) + R(550)) - (2 * R(480))) / ((R(800) + R(550)) + (2 * R(480)))),
     ("gndvi", 20, lambda: (R(800) - R(550)) / (R(800) + R(550))),
     ("savi", 20, lambda: (1.5 * (R(800) - R(680))) / (R(800) + R(680) + 0.5)),
     ("pri", 20, lambda: (R(531) - R(570)) / (R(531) + R(570))),
