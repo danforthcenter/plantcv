@@ -76,8 +76,9 @@ If a parallel workflow is run with checkpointing (`config.checkpoint = True`) th
 as the temp file of image metadata but with the `"_attempt"` suffix. When `workflow_inputs.result` attribute is
 accessed the checkpointing file is renamed to have the `"_complete"` suffix. In a typical workflow the `result`
 attribute is only accessed when results are being saved (`pcv.outputs.save_results(filename= args.result, ...)`).
-If you are accessing the `results` attribute for any other reason we recommend instead using the `_results` attribute
-so that the `_complete` suffix is only used for checkpointing once results have been saved. By default `workflow_config`
+If you are accessing the `result` attribute for any other reason we recommend instead using the `_result` attribute
+so that the `_complete` suffix is only used for checkpointing once results have been saved. Reading `result` more than
+once is safe. By default `workflow_config`
 sets `cleanup = True`, which will remove the `checkpoint` directory if the job runs to completion. For standard
 checkpointing focused on running part of a dataset that did not run before a job was killed, etc, the default value works
 well. 
