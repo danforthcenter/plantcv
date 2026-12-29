@@ -160,7 +160,6 @@ class JupyterConfig:
     @property
     def workflow(self):
         """Get workflow file name"""
-        self._workflow = self.nameScript()
         return self._workflow
 
     @workflow.setter
@@ -179,7 +178,6 @@ class JupyterConfig:
     @property
     def results(self):
         """Get results file name"""
-        self._results = self.nameResults()
         return self._results
 
     @results.setter

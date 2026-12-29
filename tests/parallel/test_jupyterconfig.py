@@ -1,6 +1,8 @@
-import shutil
-from plantcv.parallel import JupyterConfig
+import json
 import os
+import shutil
+
+from plantcv.parallel import JupyterConfig
 
 
 def test_jupcon_in_notebook(tmpdir):
@@ -13,6 +15,16 @@ def test_jupcon_in_notebook(tmpdir):
     assert not jupcon.in_notebook()
 
 
+def test_jupcon_workflow_and_results_setters(tmpdir):
+    """Test that explicit workflow and results values are retained."""
+    os.chdir(tmpdir.mkdir("cache"))
+    jupcon = JupyterConfig()
+    jupcon.workflow = "custom_workflow.py"
+    jupcon.results = "custom_results"
+    assert jupcon.workflow == "custom_workflow.py"
+    assert jupcon.results == "custom_results"
+
+
 def test_jupcon_save_config(parallel_test_data, tmpdir):
     """Test for PlantCV."""
     # initialize JupyterConfig
@@ -21,9 +33,15 @@ def test_jupcon_save_config(parallel_test_data, tmpdir):
     jupcon = JupyterConfig()
     # force this to act like there is a notebook
     object.__setattr__(jupcon, "in_notebook", lambda: True)
+    jupcon.workflow = "custom_workflow.py"
+    jupcon.results = "custom_results"
     jupcon.save_config()
+    with open(jupcon.config) as config_file:
+        saved_config = json.load(config_file)
     os.environ.pop("JPY_SESSION_NAME")
     assert jupcon.in_notebook() and os.path.exists(jupcon.config)
+    assert saved_config["workflow"] == "custom_workflow.py"
+    assert saved_config["results"] == "custom_results"
 
 
 def test_import_jupcon_file(parallel_test_data, tmpdir):
