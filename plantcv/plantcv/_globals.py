@@ -13,58 +13,85 @@ from plantcv.plantcv.fatal_error import fatal_error
 
 
 class Params:
-    """PlantCV parameters class."""
+    """Global settings used by PlantCV functions.
+
+    One instance is created when PlantCV is imported and is available as ``pcv.params``. Change its attributes to
+    change the settings for all of the functions that are called afterwards. Each parameter is stored as an attribute
+    with the same name.
+
+    Parameters
+    ----------
+    device : int, optional
+        Counter of debug steps, used to number the debug image files. Increased automatically (default = 0).
+    debug : str or None, optional
+        Debug mode: None, "print" to save debug images to files, or "plot" to display them (default = None).
+    debug_outdir : str, optional
+        Directory where debug images are saved if debug is "print" (default = ".").
+    line_thickness : int, optional
+        Thickness of the lines drawn on debug images (default = 5).
+    line_color : tuple of int, optional
+        Color of the line used to draw a single region of interest, in the order (blue, green, red)
+        (default = (255, 0, 255)).
+    dpi : int, optional
+        Resolution of plots in dots per inch (default = 100).
+    text_size : float, optional
+        Font scale of the text drawn on debug images (default = 0.55).
+    text_thickness : int, optional
+        Thickness of the text drawn on debug images (default = 2).
+    marker_size : int, optional
+        Size of the markers drawn on the debug images of ``pcv.transform.warp`` (default = 60).
+    color_scale : str, optional
+        Name of the matplotlib colormap that ``pcv.color_palette`` takes colors from (default = "gist_rainbow").
+    color_sequence : str, optional
+        Order of the colors from ``pcv.color_palette``: "sequential" or "random" (default = "sequential").
+    sample_label : str, optional
+        Sample name that analysis functions use if no label is given. The number of the object is added to it, e.g.
+        "default_1" (default = "default").
+    saved_color_scale : list or None, optional
+        Colors last made by ``pcv.color_palette``. They are used again if the function is called with ``saved=True``
+        and the same number of colors (default = None).
+    verbose : int, optional
+        Amount of messages to print: 0 for no warnings, 1 for warnings, or 2 to include deprecation warnings
+        (default = 1).
+    unit : str, optional
+        Unit of length measurements. This is only a label. Set px_height and px_width to scale the values
+        (default = "pixels").
+    px_height : float, optional
+        Height of a pixel in the given unit (default = 1).
+    px_width : float, optional
+        Width of a pixel in the given unit (default = 1).
+    deltaE : str, optional
+        Name of the scikit-image function used to calculate the difference between colors: "deltaE_cie76",
+        "deltaE_ciede94", "deltaE_ciede2000", or "deltaE_cmc" (default = "deltaE_ciede2000").
+    area_unit : str or None, optional
+        Unit of area measurements. This is only a label. If None, it is made from unit: "pixels" stays the same and
+        "2" is added to other units, e.g. "mm2" (default = None).
+
+    Attributes
+    ----------
+    function_args : dict
+        Arguments of earlier color card detection calls, stored by function name so that the color difference can be
+        calculated again after color correction. Set by PlantCV functions.
+
+    Notes
+    -----
+    Lengths are multiplied by px_width in every direction, and areas are multiplied by px_width * px_height.
+
+    Examples
+    --------
+    >>> from plantcv import plantcv as pcv
+    >>> pcv.params.debug = "plot"  # doctest: +SKIP
+    >>> pcv.params.unit = "mm"  # doctest: +SKIP
+    >>> pcv.params.px_width = 0.1  # doctest: +SKIP
+    >>> pcv.params.px_height = 0.1  # doctest: +SKIP
+    """
 
     def __init__(self, device=0, debug=None, debug_outdir=".", line_thickness=5,
                  line_color=(255, 0, 255), dpi=100, text_size=0.55,
                  text_thickness=2, marker_size=60, color_scale="gist_rainbow", color_sequence="sequential",
                  sample_label="default", saved_color_scale=None, verbose=1, unit="pixels", px_height=1, px_width=1,
                  deltaE="deltaE_ciede2000", area_unit=None):
-        """Initialize parameters.
-
-        Parameters
-        ----------
-        device : int
-            Device number. Used to count steps in the pipeline. Default is 0.
-        debug : str, optional
-            None, print, or plot. Print = save to file, Plot = print to screen. Default is None.
-        debug_outdir : str
-            Debug images output directory. Default is ".".
-        line_thickness : int
-            Width of line drawings. Default is 5.
-        line_color : tuple
-            Color of line annotations. Default is (255, 0, 255).
-        dpi : int
-            Figure plotting resolution, dots per inch. Default is 100.
-        text_size : float
-            Size of plotting text. Default is 0.55.
-        text_thickness : int
-            Thickness of plotting text. Default is 2.
-        marker_size : int
-            Size of plotting markers. Default is 60.
-        color_scale : str
-            Name of plotting color scale (matplotlib colormap). Default is "gist_rainbow".
-        color_sequence : str
-            Build color scales in "sequential" or "random" order. Default is "sequential".
-        sample_label : str
-            Sample name prefix. Used in analyze functions. Default is "default".
-        saved_color_scale : list, optional
-            Saved color scale that will be applied next time color_palette is called. Default is None.
-        verbose : int
-            0:2 representing verbosity level. 0 is least verbose, 2 is most verbose. Default is 1.
-        unit : str
-            Units of size trait outputs. Default is "pixels".
-        px_height : float
-            Size scaling information about pixel height. Default is 1.
-        px_width : float
-            Size scaling information about pixel width. Default is 1.
-        deltaE : str
-            Name of skimage function to use calculating Delta E, defaults to 'deltaE_ciede2000'.
-            Currently 'deltaE_cie76', 'deltaE_ciede2000', 'deltaE_ciede94', and 'deltaE_cmc' are supported
-        area_unit : str, optional
-            Label for area trait outputs. Default is None, which derives the label from unit
-            ("pixels" stays "pixels", other units are suffixed with "2", e.g. "mm2").
-        """
+        """Initialize parameters."""
         self.device = device
         self.debug = debug
         self.debug_outdir = debug_outdir
@@ -88,7 +115,37 @@ class Params:
 
 
 class Outputs:
-    """PlantCV outputs class"""
+    """Measurements and metadata collected while a workflow runs.
+
+    One instance is created when PlantCV is imported and is available as ``pcv.outputs``. Analysis functions add their
+    measurements to it. Use ``add_observation`` and ``add_metadata`` to add other data, and ``save_results`` to write
+    the observations and metadata to a file.
+
+    Attributes
+    ----------
+    measurements : dict
+        Not used by PlantCV functions.
+    images : list
+        Not used by PlantCV functions.
+    observations : dict
+        Measurements, stored by sample name and then by variable name. Each one is a dictionary with the keys "trait",
+        "method", "scale", "datatype", "value", and "label".
+    metadata : dict
+        Metadata, stored by term. Each one is a dictionary with the keys "datatype" and "value", where "value" is
+        a list that contains the value.
+
+    Examples
+    --------
+    >>> from plantcv.plantcv import Outputs
+    >>> outputs = Outputs()
+    >>> outputs.add_observation(sample="plant_1", variable="leaf_count", trait="number of leaves",
+    ...                         method="counted by hand", scale="none", datatype=int, value=5, label="none")
+    >>> outputs.observations["plant_1"]["leaf_count"]["value"]
+    5
+    >>> outputs.add_metadata(term="genotype", datatype=str, value="wildtype")
+    >>> outputs.metadata["genotype"]["value"]
+    ['wildtype']
+    """
 
     def __init__(self):
         self.measurements = {}
