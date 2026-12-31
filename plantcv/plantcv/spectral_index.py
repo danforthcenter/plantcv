@@ -12,6 +12,10 @@ from plantcv.plantcv.classes import SpectralIndex, Spectral, Spectral_data, MS_d
 _AVAILABLE_DEFAULT_INDICES_ = {
  "ndvi": "(R800 - R670) / (R800 + R670)",
  "gdvi": "R800 - R550",
+ "dvi": "R800 - R670",
+ "rdvi": "(R800 - R670) / (R800 + R670) ** 0.5",
+ "nli": "(R800 ** 2 - R670) / (R800 ** 2 + R670)",
+ "endvi": "(R800 + R550 - 2 * R480) / (R800 + R550 + 2 * R480)",
  "gndvi": "(R800 - R550) / (R800 + R550)",
  "savi": "(1.5 * (R800 - R680)) / (R800 + R680 + 0.5)",
  "pri": "(R531 - R570) / (R531 + R570)",
