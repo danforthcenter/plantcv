@@ -832,6 +832,17 @@
         "bug",
         "doc"
       ]
+    },
+    {
+      "login": "Dinten-dev",
+      "name": "Dinton",
+      "avatar_url": "https://avatars.githubusercontent.com/u/91896455?v=4",
+      "profile": "https://github.com/Dinten-dev",
+      "contributions": [
+        "code",
+        "doc",
+        "test"
+      ]
     }
   ],
   "contributorsPerLine": 7,
