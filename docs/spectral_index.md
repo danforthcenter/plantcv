@@ -159,17 +159,13 @@ Index range: -∞, ∞
 Calculates the Excess Green Index using RGB values ([Woebbecke et al., 1995](#references)):
 
 ```
-r = R / (R + G + B)
-g = G / (R + G + B)
-b = B / (R + G + B)
 EGI = 2g - r - b
 ```
-If the input image is hyperspectral, we use ~R700 for RED, ~R530 for GREEN, and ~R460 for BLUE
+
+If the input image is hyperspectral, we use ~R670 for RED, ~R550 for GREEN, and ~R480 for BLUE (normalized)
+
 ```
-r = R700 / (R700 + R530 + R460)
-g = R530 / (R700 + R530 + R460)
-b = R460 / (R700 + R530 + R460)
-EGI = 2g - r - b
+EGI = 2 * (R550 / (R670 + R550 + R480)) - (R480 / (R670 + R550 + R480)) - (R670 / (R670 + R550 + R480))
 ```
 
 Index range: -1, 2
