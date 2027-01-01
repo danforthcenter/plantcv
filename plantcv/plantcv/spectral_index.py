@@ -8,7 +8,11 @@ from plantcv.plantcv._globals import params
 from plantcv.plantcv.fatal_error import fatal_error
 from plantcv.plantcv.classes import SpectralIndex, Spectral, Spectral_data, MS_data
 
+# Nominal wavelengths of color image channels, the BLUE, GREEN, and RED wavelengths used in the indices below
+_BGR_WAVELENGTHS_ = [480, 550, 670]
 
+# Band-defined indices use BLUE = 480, GREEN = 550, RED = 670, red edge = 730, NIR = 800
+# Narrow-band indices use their published wavelengths
 _AVAILABLE_DEFAULT_INDICES_ = {
  "ndvi": "(R800 - R670) / (R800 + R670)",
  "gdvi": "R800 - R550",
@@ -17,18 +21,18 @@ _AVAILABLE_DEFAULT_INDICES_ = {
  "nli": "(R800 ** 2 - R670) / (R800 ** 2 + R670)",
  "endvi": "(R800 + R550 - 2 * R480) / (R800 + R550 + 2 * R480)",
  "gndvi": "(R800 - R550) / (R800 + R550)",
- "savi": "(1.5 * (R800 - R680)) / (R800 + R680 + 0.5)",
+ "savi": "(1.5 * (R800 - R670)) / (R800 + R670 + 0.5)",
  "pri": "(R531 - R570) / (R531 + R570)",
  "ari": "(1 / R550) - (1 / R700)",
  "ci_rededge": "(R800 / R700) - 1",
  "cri550": "(1 / R510) - (1 / R550)",
  "cri700": "(1 / R510) - (1 / R700)",
- "egi": "2 * (R530 / (R700 + R530 + R460)) - (R460 / (R700 + R530 + R460)) - (R700 / (R700 + R530 + R460))",
+ "egi": "2 * (R550 / (R670 + R550 + R480)) - (R480 / (R670 + R550 + R480)) - (R670 / (R670 + R550 + R480))",
  "evi": "(2.5 * (R800 - R670)) / (1 + R800 + (6 * R670) - (7.5 * R480))",
- "gli": "(2 * R530 - R670 - R480) / (2 * R530 + R670 + R480)",
- "sci": "(R700 - R530) / (R700 + R530)",
- "bgr": "R460 / R530",
- "bgi": "(R530 - R460) / (R530 + R460)",
+ "gli": "(2 * R550 - R670 - R480) / (2 * R550 + R670 + R480)",
+ "sci": "(R670 - R550) / (R670 + R550)",
+ "bgr": "R480 / R550",
+ "bgi": "(R550 - R480) / (R550 + R480)",
  "mari": "((1 / R550) - (1 / R700)) * R800",
  "mcari": "((R700 - R670) - 0.2 * (R700 - R550)) * (R700 / R670)",
  "mtci": "(R754 - R709) / (R709 - R681)",
@@ -60,7 +64,7 @@ def spectral_index(img, index, distance=20):
     elif isinstance(img, (Spectral_data, MS_data)):
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
     elif isinstance(img, np.ndarray):  # NOTE will break if we implement Spectral class fully
-        sp = Spectral(img, wavelengths=[460, 530, 700])  # rough BGR wavelength
+        sp = Spectral(img, wavelengths=_BGR_WAVELENGTHS_)  # rough BGR wavelength
         img = Spectral_data(array_data=img,
                             max_wavelength=0,
                             min_wavelength=0,
@@ -80,9 +84,10 @@ def spectral_index(img, index, distance=20):
     else:
         formula = index
     # parse and execute formula
-    bad_formula = re.search("[a-zA-QS-Z]", formula)
+    bad_formula = re.search("[a-zA-QS-Z]", re.sub(r"\b(sqrt|log)\(", "(", formula))
     if bad_formula:
-        fatal_error("Index formula can only contain math operations, numbers, and wavelengths denoted as 'R123' numbers.")
+        fatal_error("Index formula can only contain math operations, numbers, sqrt, log, "
+                    "and wavelengths denoted as 'R123' numbers.")
     terms = re.findall("(R[0-9]{3,})", formula)
     values = {k: sp.get_wavelength(int(k.strip("R")),
                                    distance=distance).view(np.ndarray).astype(float) for k in terms}
@@ -141,7 +146,7 @@ def available_spectral_indices(img, distance=20):
     elif isinstance(img, Spectral):
         available_wavelengths = img.wavelengths
     elif isinstance(img, np.ndarray) and img.shape[-1] == 3:  # NOTE Color images
-        available_wavelengths = [460, 530, 700]
+        available_wavelengths = _BGR_WAVELENGTHS_
 
     available_indices = []
 

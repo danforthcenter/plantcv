@@ -11,7 +11,7 @@ indices. There is also a parameter to allow some flexibility if the required wav
 
 - **Parameters:**
     - img      - Hyperspectral, Multispectral, or RGB image. RGB image is only appropriate input for "egi", "gli", "sci", "bgr", and "bgi" modes.
-	- index    - string representing a known index or a symbolic formula. Known indices are listed below, with details further down this page. A symbolic formula should reference wavelengths as "Rnnn" where "nnn" is the 3+ digit wavelength number. These formulas can contain any mathematical operations parseable by the [`sympy` package](https://www.sympy.org/en/index.html). 
+	- index    - string representing a known index or a symbolic formula. Known indices are listed below, with details further down this page. A symbolic formula should reference wavelengths as "Rnnn" where "nnn" is the 3+ digit wavelength number. These formulas can contain any mathematical operations parseable by the [`sympy` package](https://www.sympy.org/en/index.html) as well as the sqrt and log functions. 
 	- distance - Max distance between a target wavelength and a wavelength to use. Defaults to 20.
 
 !!! note
@@ -25,9 +25,29 @@ indices. There is also a parameter to allow some flexibility if the required wav
     shaped in large part by the end users so please post feature requests (including a specific index), questions, 
     and comments on the [GitHub issues page](https://github.com/danforthcenter/plantcv/issues).
 
+### Wavelengths
 
+Indices are defined in the literature in one of two ways:
 
+- **Band**: the index is defined with symbolic bands (e.g. NIR and RED). PlantCV uses the same wavelength for a given band in 
+every one of these indices:
 
+| Band  | Wavelength (nm) |
+|-------|-----------------|
+| BLUE  | 480 |
+| GREEN | 550 |
+| RED   | 670 |
+| RE (red edge) | 730 |
+| NIR   | 800 |
+
+- **Narrow**: the index is defined with specific wavelengths, written as "Rnnn" (e.g. R531 is reflectance at 531 nm). PlantCV uses 
+the published wavelengths, even where they differ from the band wavelengths above.
+
+The closest available wavelength within `distance` of each target is used. Multispectral cameras often have band centers further 
+than 20 nm from these targets (for example, an NIR band at 840 nm), in which case `distance` needs to be increased (e.g. `distance=40`). 
+For RGB images the blue, green, and red channels are used for BLUE, GREEN, and RED.
+
+### Known indices
 
 ### ARI
 
@@ -50,6 +70,12 @@ Calculates the Blue Green Index ([Zarco-Tejada et al., 2005](#references)):
 BGI = (G - B) / (G + B)
 ```
 
+Here, we use ~R550 for GREEN and ~R480 for BLUE:
+
+```
+BGI = (R550 - R480) / (R550 + R480)
+```
+
 Index range: -1, 1
 
 **plantcv.spectral_index**(*img, index="bgi", distance=40*)
@@ -61,6 +87,12 @@ Calculates the Blue Green Ratio ([Zarco-Tejada et al., 2005](#references)):
 
 ```
 BGR = B / G
+```
+
+Here, we use ~R480 for BLUE and ~R550 for GREEN:
+
+```
+BGR = R480 / R550
 ```
 
 Index range: 0, ∞
@@ -127,17 +159,13 @@ Index range: -∞, ∞
 Calculates the Excess Green Index using RGB values ([Woebbecke et al., 1995](#references)):
 
 ```
-r = R / (R + G + B)
-g = G / (R + G + B)
-b = B / (R + G + B)
 EGI = 2g - r - b
 ```
-If the input image is hyperspectral, we use ~R700 for RED, ~R530 for GREEN, and ~R460 for BLUE
+
+If the input image is hyperspectral, we use ~R670 for RED, ~R550 for GREEN, and ~R480 for BLUE (normalized)
+
 ```
-r = R700 / (R700 + R530 + R460)
-g = R530 / (R700 + R530 + R460)
-b = R460 / (R700 + R530 + R460)
-EGI = 2g - r - b
+EGI = 2 * (R550 / (R670 + R550 + R480)) - (R480 / (R670 + R550 + R480)) - (R670 / (R670 + R550 + R480))
 ```
 
 Index range: -1, 2
@@ -188,9 +216,9 @@ Calculates the Green Leaf index using RGB values ([Louhaichi et al., 2001](#refe
 GLI = (2 * GREEN - RED - BLUE) / (2 * GREEN + RED + BLUE)
 ```
 
-If the input image is hyperspectral, we use ~R670 for RED, ~R530 for GREEN, and ~R480 for BLUE
+If the input image is hyperspectral, we use ~R670 for RED, ~R550 for GREEN, and ~R480 for BLUE
 ```
-GLI = (2 * R530 - R670 - R480) / (2 * R530 + R670 + R480)
+GLI = (2 * R550 - R670 - R480) / (2 * R550 + R670 + R480)
 ```
 
 Index range: -1, 1
@@ -505,7 +533,7 @@ SAVI = (1.5 * (NIR - RED)) / (NIR + RED + 0.5)
 Here, we use ~R800 for NIR and ~R680 for RED:
 
 ```
-SAVI = (1.5 * (R800 - R680)) / (R800 + R680 + 0.5)
+SAVI = (1.5 * (R800 - R670)) / (R800 + R670 + 0.5)
 ```
 
 Index range: -1.2, 1.2
@@ -518,6 +546,12 @@ Calculates the Soil Color Index ([Mathieu et al., 1998](#references)):
 
 ```
 SCI = (R - G) / (R + G)
+```
+
+Here, we use ~R670 for RED and ~R550 for GREEN:
+
+```
+SCI = (R670 - R550) / (R670 + R550)
 ```
 
 Index range: -1, 1
