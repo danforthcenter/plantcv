@@ -25,9 +25,29 @@ indices. There is also a parameter to allow some flexibility if the required wav
     shaped in large part by the end users so please post feature requests (including a specific index), questions, 
     and comments on the [GitHub issues page](https://github.com/danforthcenter/plantcv/issues).
 
+### Wavelengths
 
+Indices are defined in the literature in one of two ways:
 
+- **Band**: the index is defined with symbolic bands (e.g. NIR and RED). PlantCV uses the same wavelength for a given band in 
+every one of these indices:
 
+| Band  | Wavelength (nm) |
+|-------|-----------------|
+| BLUE  | 480 |
+| GREEN | 550 |
+| RED   | 670 |
+| RE (red edge) | 730 |
+| NIR   | 800 |
+
+- **Narrow**: the index is defined with specific wavelengths, written as "Rnnn" (e.g. R531 is reflectance at 531 nm). PlantCV uses 
+the published wavelengths, even where they differ from the band wavelengths above.
+
+The closest available wavelength within `distance` of each target is used. Multispectral cameras often have band centers further 
+than 20 nm from these targets (for example, an NIR band at 840 nm), in which case `distance` needs to be increased (e.g. `distance=40`). 
+For RGB images the blue, green, and red channels are used for BLUE, GREEN, and RED.
+
+### Known indices
 
 ### ARI
 
