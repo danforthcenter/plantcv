@@ -83,6 +83,12 @@ Calculates the Blue Green Ratio ([Zarco-Tejada et al., 2005](#references)):
 BGR = B / G
 ```
 
+Here, we use ~R480 for BLUE and ~R550 for GREEN:
+
+```
+BGR = R480 / R550
+```
+
 Index range: 0, ∞
 
 **plantcv.spectral_index**(*img, index="bgr", distance=40*)
