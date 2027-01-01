@@ -8,7 +8,11 @@ from plantcv.plantcv._globals import params
 from plantcv.plantcv.fatal_error import fatal_error
 from plantcv.plantcv.classes import SpectralIndex, Spectral, Spectral_data, MS_data
 
+# Nominal wavelengths of color image channels, the BLUE, GREEN, and RED wavelengths used in the indices below
+_BGR_WAVELENGTHS_ = [480, 550, 670]
 
+# Band-defined indices use BLUE = 480, GREEN = 550, RED = 670, red edge = 730, NIR = 800
+# Narrow-band indices use their published wavelengths
 _AVAILABLE_DEFAULT_INDICES_ = {
  "ndvi": "(R800 - R670) / (R800 + R670)",
  "gdvi": "R800 - R550",
@@ -60,7 +64,7 @@ def spectral_index(img, index, distance=20):
     elif isinstance(img, (Spectral_data, MS_data)):
         sp = Spectral(img.array_data, wavelengths=[k for k, _ in img.wavelength_dict.items()])
     elif isinstance(img, np.ndarray):  # NOTE will break if we implement Spectral class fully
-        sp = Spectral(img, wavelengths=[460, 530, 700])  # rough BGR wavelength
+        sp = Spectral(img, wavelengths=_BGR_WAVELENGTHS_)  # rough BGR wavelength
         img = Spectral_data(array_data=img,
                             max_wavelength=0,
                             min_wavelength=0,
@@ -142,7 +146,7 @@ def available_spectral_indices(img, distance=20):
     elif isinstance(img, Spectral):
         available_wavelengths = img.wavelengths
     elif isinstance(img, np.ndarray) and img.shape[-1] == 3:  # NOTE Color images
-        available_wavelengths = [460, 530, 700]
+        available_wavelengths = _BGR_WAVELENGTHS_
 
     available_indices = []
 
