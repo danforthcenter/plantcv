@@ -70,6 +70,12 @@ Calculates the Blue Green Index ([Zarco-Tejada et al., 2005](#references)):
 BGI = (G - B) / (G + B)
 ```
 
+Here, we use ~R550 for GREEN and ~R480 for BLUE:
+
+```
+BGI = (R550 - R480) / (R550 + R480)
+```
+
 Index range: -1, 1
 
 **plantcv.spectral_index**(*img, index="bgi", distance=40*)
