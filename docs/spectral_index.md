@@ -208,9 +208,9 @@ Calculates the Green Leaf index using RGB values ([Louhaichi et al., 2001](#refe
 GLI = (2 * GREEN - RED - BLUE) / (2 * GREEN + RED + BLUE)
 ```
 
-If the input image is hyperspectral, we use ~R670 for RED, ~R530 for GREEN, and ~R480 for BLUE
+If the input image is hyperspectral, we use ~R670 for RED, ~R550 for GREEN, and ~R480 for BLUE
 ```
-GLI = (2 * R530 - R670 - R480) / (2 * R530 + R670 + R480)
+GLI = (2 * R550 - R670 - R480) / (2 * R550 + R670 + R480)
 ```
 
 Index range: -1, 1
