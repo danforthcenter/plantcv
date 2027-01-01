@@ -540,6 +540,12 @@ Calculates the Soil Color Index ([Mathieu et al., 1998](#references)):
 SCI = (R - G) / (R + G)
 ```
 
+Here, we use ~R670 for RED and ~R550 for GREEN:
+
+```
+SCI = (R670 - R550) / (R670 + R550)
+```
+
 Index range: -1, 1
 
 **plantcv.spectral_index**(*img, index="sci", distance=40*)
