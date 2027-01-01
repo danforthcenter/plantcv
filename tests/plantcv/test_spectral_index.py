@@ -18,18 +18,18 @@ HSI_INDICES = [
     ("nli", 20, lambda: (np.square(R(800)) - R(670)) / (np.square(R(800)) + R(670))),
     ("endvi", 20, lambda: ((R(800) + R(550)) - (2 * R(480))) / ((R(800) + R(550)) + (2 * R(480)))),
     ("gndvi", 20, lambda: (R(800) - R(550)) / (R(800) + R(550))),
-    ("savi", 20, lambda: (1.5 * (R(800) - R(680))) / (R(800) + R(680) + 0.5)),
+    ("savi", 20, lambda: (1.5 * (R(800) - R(670))) / (R(800) + R(670) + 0.5)),
     ("pri", 20, lambda: (R(531) - R(570)) / (R(531) + R(570))),
     ("ari", 20, lambda: (1 / R(550)) - (1 / R(700))),
     ("ci_rededge", 20, lambda: (R(800) / R(700)) - 1),
     ("cri550", 20, lambda: (1 / R(510)) - (1 / R(550))),
     ("cri700", 20, lambda: (1 / R(510)) - (1 / R(700))),
-    ("egi", 40, lambda: (2 * R(530) - R(700) - R(460)) / (R(460) + R(530) + R(700))),
+    ("egi", 40, lambda: (2 * R(550) - R(670) - R(480)) / (R(480) + R(550) + R(670))),
     ("evi", 20, lambda: (2.5 * (R(800) - R(670))) / (1 + R(800) + (6 * R(670)) - (7.5 * R(480)))),
-    ("gli", 20, lambda: (2 * R(530) - R(670) - R(480)) / (2 * R(530) + R(670) + R(480))),
-    ("sci", 40, lambda: (R(700) - R(530)) / (R(700) + R(530))),
-    ("bgr", 40, lambda: R(460) / R(530)),
-    ("bgi", 40, lambda: (R(530) - R(460)) / (R(530) + R(460))),
+    ("gli", 20, lambda: (2 * R(550) - R(670) - R(480)) / (2 * R(550) + R(670) + R(480))),
+    ("sci", 40, lambda: (R(670) - R(550)) / (R(670) + R(550))),
+    ("bgr", 40, lambda: R(480) / R(550)),
+    ("bgi", 40, lambda: (R(550) - R(480)) / (R(550) + R(480))),
     ("mari", 20, lambda: ((1 / R(550)) - (1 / R(700))) * R(800)),
     ("mcari", 20, lambda: ((R(700) - R(670)) - 0.2 * (R(700) - R(550))) * (R(700) / R(670))),
     ("mtci", 20, lambda: (R(754) - R(709)) / (R(709) - R(681))),
@@ -121,14 +121,14 @@ def test_egi_rgb(synthetic_rgb):
 
 def test_egi_ms():
     """Test for PlantCV"""
-    test_array = synthetic.ms_data([460, 530, 700])
+    test_array = synthetic.ms_data([480, 550, 670])
     index_array = spectral_index(test_array, index="egi")
     assert np.shape(index_array) == (10, 10)
 
 
 def test_gli_ms():
     """Test for PlantCV"""
-    test_array = synthetic.ms_data([480, 530, 670])
+    test_array = synthetic.ms_data([480, 550, 670])
     index_array = spectral_index(test_array, index="gli")
     assert np.shape(index_array) == (10, 10)
 
@@ -148,7 +148,7 @@ def test_sci_rgb(synthetic_rgb):
 
 def test_sci_ms():
     """Test for PlantCV"""
-    test_array = synthetic.ms_data([530, 700])
+    test_array = synthetic.ms_data([550, 670])
     index_array = spectral_index(test_array, index="sci")
     assert np.shape(index_array) == (10, 10)
 
@@ -161,7 +161,7 @@ def test_bgr_rgb(synthetic_rgb):
 
 def test_bgr_ms():
     """Test for PlantCV"""
-    test_array = synthetic.ms_data([460, 530])
+    test_array = synthetic.ms_data([480, 550])
     index_array = spectral_index(test_array, index="bgr")
     assert np.shape(index_array) == (10, 10)
 
@@ -174,14 +174,14 @@ def test_bgi_rgb(synthetic_rgb):
 
 def test_bgi_ms():
     """Test for PlantCV"""
-    test_array = synthetic.ms_data([460, 530])
+    test_array = synthetic.ms_data([480, 550])
     index_array = spectral_index(test_array, index="bgi")
     assert np.shape(index_array) == (10, 10)
 
 
 def test_spectral_class():
     """Test for PlantCV."""
-    test_array = synthetic.ms_data([460, 530, 700])
-    sp = Spectral(test_array.array_data, wavelengths=[460, 530, 700])
+    test_array = synthetic.ms_data([480, 550, 670])
+    sp = Spectral(test_array.array_data, wavelengths=[480, 550, 670])
     sp_index = spectral_index(sp, index="egi")
     assert np.shape(sp_index) == (10, 10)
