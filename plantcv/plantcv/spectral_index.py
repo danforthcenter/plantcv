@@ -80,9 +80,10 @@ def spectral_index(img, index, distance=20):
     else:
         formula = index
     # parse and execute formula
-    bad_formula = re.search("[a-zA-QS-Z]", formula)
+    bad_formula = re.search("[a-zA-QS-Z]", re.sub(r"\b(sqrt|log)\(", "(", formula))
     if bad_formula:
-        fatal_error("Index formula can only contain math operations, numbers, and wavelengths denoted as 'R123' numbers.")
+        fatal_error("Index formula can only contain math operations, numbers, sqrt, log, "
+                    "and wavelengths denoted as 'R123' numbers.")
     terms = re.findall("(R[0-9]{3,})", formula)
     values = {k: sp.get_wavelength(int(k.strip("R")),
                                    distance=distance).view(np.ndarray).astype(float) for k in terms}

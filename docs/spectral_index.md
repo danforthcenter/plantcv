@@ -11,7 +11,7 @@ indices. There is also a parameter to allow some flexibility if the required wav
 
 - **Parameters:**
     - img      - Hyperspectral, Multispectral, or RGB image. RGB image is only appropriate input for "egi", "gli", "sci", "bgr", and "bgi" modes.
-	- index    - string representing a known index or a symbolic formula. Known indices are listed below, with details further down this page. A symbolic formula should reference wavelengths as "Rnnn" where "nnn" is the 3+ digit wavelength number. These formulas can contain any mathematical operations parseable by the [`sympy` package](https://www.sympy.org/en/index.html). 
+	- index    - string representing a known index or a symbolic formula. Known indices are listed below, with details further down this page. A symbolic formula should reference wavelengths as "Rnnn" where "nnn" is the 3+ digit wavelength number. These formulas can contain any mathematical operations parseable by the [`sympy` package](https://www.sympy.org/en/index.html) as well as the sqrt and log functions. 
 	- distance - Max distance between a target wavelength and a wavelength to use. Defaults to 20.
 
 !!! note
