@@ -25,8 +25,7 @@ def test_workflow_inputs_checkpoint(tmpdir):
     sys.argv = ["workflow.py", "--names", "vis", "--result", "test.txt", "--other", "otherval", "vis.png",
                 "--checkpoint", "true", "--tmpfile", "example_tmp"]
     args = workflow_inputs(*["other"])
-    # touch args.result to trigger complete method
-    x = args.result
-    # touch args.result setter
-    args.result = x
+    # Reading args.result completes the checkpoint and is safe to repeat.
+    assert args.result == "test.txt"
+    assert args.result == "test.txt"
     assert os.path.exists(os.path.join(tmp, "example_tmp_complete"))

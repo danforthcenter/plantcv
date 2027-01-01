@@ -100,8 +100,8 @@ class workflow_inputs:
     names : str
         Comma-delimited names, one for each image and in the same order as images.
     result : str
-        Name of the output results file. If checkpointing is on, reading this attribute marks the job as complete,
-        so it should only be read once, when the results are saved.
+        Name of the output results file. If checkpointing is on, reading this attribute marks the job as complete.
+        Repeated reads return the same value safely.
     checkpoint : str
         Whether checkpointing is on. "true" (upper or lower case) turns it on.
     tmpfile : str
@@ -119,7 +119,7 @@ class workflow_inputs:
     ``args.image1``.
 
     If checkpointing is on, a file with the suffix ``_attempt`` is created at initialization and renamed to have the
-    suffix ``_complete`` when result is read.
+    suffix ``_complete`` when result is first read.
     """
 
     def __init__(self, *other_args):
@@ -166,7 +166,10 @@ class workflow_inputs:
         """Write the attempting checkpoint file"""
         # delete the _attempted file, write the _completed file
         if self.checkpoint.strip().lower() == "true":
-            move(os.path.splitext(self.tmpfile)[0] + "_attempt", os.path.splitext(self.tmpfile)[0] + "_complete")
+            attempt_file = os.path.splitext(self.tmpfile)[0] + "_attempt"
+            complete_file = os.path.splitext(self.tmpfile)[0] + "_complete"
+            if os.path.exists(attempt_file):
+                move(attempt_file, complete_file)
 
     @property
     def result(self):
