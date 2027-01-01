@@ -15,7 +15,7 @@ indices. There is also a parameter to allow some flexibility if the required wav
 	- distance - Max distance between a target wavelength and a wavelength to use. Defaults to 20.
 
 !!! note
-	Known index list: "ndvi", "gdvi", "dvi", "rdvi", "nli", "endvi", "gndvi", "savi", "pri", "ari", "ci_rededge", "cri550",
+	Known index list: "ndvi", "gdvi", "dvi", "rdvi", "nli", "endvi", "nnir", "mdd", "gndvi", "savi", "pri", "ari", "ci_rededge", "cri550",
             "cri700", "egi", "evi", "gli", "sci", "bgr", "bgi", "mari", "mcari", "mtci",
             "ndre", "npci", "psnd_chla", "psnd_chlb", "psnd_car", "psri",
             "pssr_chla", "pssr_chlb", "pssr_car", "rgri", "rvsi", "sipi", "sr",
@@ -257,6 +257,24 @@ Index range: -∞, ∞
 
 **plantcv.spectral_index**(*hsi, index="mcari", distance=20*)
 
+### MDD
+
+Calculates the Modified Double Difference index using reflectance values ([Lu et al., 2017](#references)):
+
+```
+MDD = (NIR - REDEDGE) - (REDEDGE - RED)
+```
+
+Here, we use ~R800 for NIR, ~R720 for REDEDGE, and ~R670 for RED:
+
+```
+MDD = (R800 - R720) - (R720 - R670)
+```
+
+Index range: -∞, ∞
+
+**plantcv.spectral_index**(*hsi, index="mdd", distance=20*)
+
 ### MTCI
 
 Calculates the MERIS Terrestrial Chlorophyll Index using reflectance values ([Dash and Curran 2004](#references)):
@@ -331,6 +349,24 @@ NIR is squared but RED is not, so NLI values depend on how reflectance is scaled
 Index range: -1.0, 1.0
 
 **plantcv.spectral_index**(*hsi, index="nli", distance=20*)
+
+### NNIR
+
+Calculates the Normalized Near-Infrared index using reflectance values ([Yang et al., 2026](#references)):
+
+```
+NNIR = NIR / (NIR + REDEDGE + GREEN)
+```
+
+Here, we use ~R800 for NIR, ~R720 for REDEDGE, and ~R550 for GREEN:
+
+```
+NNIR = R800 / (R800 + R720 + R550)
+```
+
+Index range: 0.0, 1.0
+
+**plantcv.spectral_index**(*hsi, index="nnir", distance=20*)
 
 ### NPCI
 
@@ -717,6 +753,10 @@ Louhaichi, M., Borman, M.M., Johnson, D.E., 2001. Spatially Located Platform and
 Photography for Documentation of Grazing Impacts on Wheat. Geocarto International, Volume 16(1), pp. 65–70. DOI: 
 [10.1080/10106040108542184](https://doi.org/10.1080/10106040108542184)
 
+Lu J, Miao Y, Shi W, Li J, Yuan F. 2017. Evaluating different approaches to non-destructive nitrogen status diagnosis of
+rice using portable RapidSCAN active canopy sensor. Scientific Reports 7:14073. DOI:
+[10.1038/s41598-017-14597-1](https://doi.org/10.1038/s41598-017-14597-1).
+
 Mathieu R, Pouget M, Cervelle B, Escadafal R. 1998. Relationships between satellite-based radiometric indices simulated using laboratory reflectance data and typic soil color of an arid environment. Remote Sensing of Environment 66(1):17–28. DOI: https://doi.org/10.1016/S0034-4257(98)00030-3
 Zarco-Tejada PJ, Berjón A, López-Lozano R, Miller JR, Martín P, Cachorro V, González MR, de Frutos A. 2005. Assessing vineyard condition with hyperspectral indices: Leaf and canopy reflectance simulation in a row-structured discontinuous canopy. Remote Sensing of Environment 99(3):271–287. ISSN 0034-4257. DOI: [10.1016/j.rse.2005.09.002](https://doi.org/10.1016/j.rse.2005.09.002)
 
@@ -768,5 +808,9 @@ Environment 8:127–150. DOI:
 Woebbecke DM, Meyer GE, Von Bargen K, Mortensen DA. 1995. Color indices for weed identification under various 
 soil, residue, and lighting conditions. Transactions of the ASAE. American Society of Agricultural Engineers 38:259–269.
 DOI: [10.13031/2013.27838](https://doi.org/10.13031/2013.27838).
+
+Yang N, Cui D, Lin S, Du C, Wang L, Zhang F, Shi Z, Hou B, Zhu J. 2026. Estimation of the Comprehensive High
+Photosynthetic-Efficiency Phenotypic Index in Winter Wheat Based on UAV Multimodal Remote Sensing Data. Plants 15:2674.
+DOI: [10.3390/plants15172674](https://doi.org/10.3390/plants15172674).
 
 Zarco-Tejada PJ, Berjón A, López-Lozano R, Miller JR, Martín P, Cachorro V, González MR, de Frutos A. 2005. Assessing vineyard condition with hyperspectral indices: Leaf and canopy reflectance simulation in a row-structured discontinuous canopy. Remote Sensing of Environment 99(3):271–287. ISSN 0034-4257. DOI: [10.1016/j.rse.2005.09.002](https://doi.org/10.1016/j.rse.2005.09.002).
