@@ -525,7 +525,7 @@ SAVI = (1.5 * (NIR - RED)) / (NIR + RED + 0.5)
 Here, we use ~R800 for NIR and ~R680 for RED:
 
 ```
-SAVI = (1.5 * (R800 - R680)) / (R800 + R680 + 0.5)
+SAVI = (1.5 * (R800 - R670)) / (R800 + R670 + 0.5)
 ```
 
 Index range: -1.2, 1.2
